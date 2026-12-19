@@ -476,12 +476,28 @@ window.EB_BACKEND = (async () => {
     set: (path, data, merge = false) => fs.setDoc(ref(path), stamp(data), { merge }),
     add: async (col, data) => (await fs.addDoc(fs.collection(db, col), stamp(data))).id,
     del: (path) => fs.deleteDoc(ref(path)),
-    // ops: [{op:'set'|'del', path, data, merge}] – committed in batches of 400
+    // ops: [{op:'set'|'del', path, data, merge}]
+    // Firestore allows 500 writes AND about 10 MB per commit, so split on BOTH count and payload size.
+    // The school seed is ~16 MB: sent as one commit it never completes.
     batch: async (ops, onProgress) => {
-      for (let i = 0; i < ops.length; i += 400) {
+      const MAX_OPS = 150, MAX_BYTES = 1_500_000;
+      let i = 0;
+      while (i < ops.length) {
         const b = fs.writeBatch(db);
-        for (const o of ops.slice(i, i + 400)) o.op === "del" ? b.delete(ref(o.path)) : b.set(ref(o.path), stamp(o.data), { merge: !!o.merge });
-        await b.commit(); onProgress && onProgress(Math.min(i + 400, ops.length), ops.length);
+        let bytes = 0, n = 0;
+        while (i < ops.length && n < MAX_OPS) {
+          const o = ops[i];
+          const size = o.op === "del" ? 0 : JSON.stringify(o.data || {}).length;
+          if (n > 0 && bytes + size > MAX_BYTES) break;   // always send at least one op, however big
+          o.op === "del" ? b.delete(ref(o.path)) : b.set(ref(o.path), stamp(o.data), { merge: !!o.merge });
+          bytes += size; n++; i++;
+        }
+        let tries = 0;
+        for (;;) {
+          try { await b.commit(); break; }
+          catch (e) { if (++tries > 2 || !/unavailable|deadline|internal/i.test(String(e.code || e.message))) throw e; await new Promise((r) => setTimeout(r, 1200 * tries)); }
+        }
+        onProgress && onProgress(i, ops.length);
       }
     },
   };
