@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accord · EduBrisk</title>
+<meta name="claude:search" content="Accord, an internal EduBrisk app for school engagements and contracts: one page per client school with contract scope, renewal dates, STEP and SCOrE sessions, teachers, students, contacts, syllabus plans and Drive documents. Ultramarine and saffron layout with school cards, an academic-year filter and a renewals board. Similar to a school CRM or account directory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c3bd1'/%3E%3Cpath d='M14 30 32 18l18 12v18H14z' fill='%23ff9f1c'/%3E%3Crect x='27' y='36' width='10' height='12' fill='%232c3bd1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/index.css">
+<style>/* Accord · EduBrisk — "ultramarine & saffron"
+   Deep ultramarine chrome, crisp white surfaces, saffron as the one warm accent,
+   and a colour per region so every school carries its own identity. */
+:root{
+  --night:#0f1638; --ultra:#2c3bd1; --ultra-d:#1b247c; --ultra-s:#eef0ff;
+  --saffron:#ff9f1c; --saffron-d:#c46a00; --saffron-s:#fff2df;
+  --mint:#0fa47f; --mint-s:#e3f7f1; --rose:#e0465d; --rose-s:#fde8ec;
+  --paper:#f4f5fa; --card:#fff; --ink:#151a33; --muted:#5d6585; --faint:#8f96b2;
+  --line:#e3e6f0; --line2:#eef0f6;
+  --me:#ff9f1c; --me-s:#fff2df; --ke:#0fa47f; --ke-s:#e3f7f1; --ka:#3b6cf6; --ka-s:#e8efff; --tn:#d9468f; --tn-s:#fce8f2; --mh:#8b5cf6; --mh-s:#f1ebff; --ot:#64748b; --ot-s:#eef1f5;
+  --r:12px; --r-lg:20px;
+  --sh:0 1px 2px rgba(21,26,51,.05),0 6px 18px -8px rgba(21,26,51,.12);
+  --sh-lg:0 2px 4px rgba(21,26,51,.06),0 22px 44px -18px rgba(27,36,124,.35);
+  --display:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Onest Variable","Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-family:var(--body);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--ultra);text-decoration:none;text-underline-offset:2px} a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--saffron);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.015em;color:var(--ink)}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700} h2{font-size:19px;margin:0 0 12px;font-weight:650} h3{font-size:15.5px;margin:0 0 10px;font-weight:650}
+.boot{min-height:100vh;display:grid;place-items:center;align-content:center;gap:10px;color:var(--muted)}
+.spinner{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--ultra);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--night);color:#dfe3ff;display:flex;align-items:center;gap:16px;padding:10px 26px;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;font-size:18px;white-space:nowrap;color:#fff}
+.brand:hover{text-decoration:none}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:var(--saffron);display:grid;place-items:center;color:var(--night);font-weight:800;font-size:14px;box-shadow:0 6px 16px -6px rgba(255,159,28,.8)}
+.brand small{font-family:var(--body);font-weight:400;color:#9aa3d6;font-size:12.5px;display:block;line-height:1.1}
+.nav{display:flex;gap:2px;margin-left:10px;background:rgba(255,255,255,.05);padding:4px;border-radius:12px}
+.nav a{white-space:nowrap;color:#b9c0ee;padding:7px 14px;border-radius:9px;font-weight:600}
+.nav a:hover{color:#fff;text-decoration:none}
+.nav a.on{color:var(--night);background:#fff;text-decoration:none}
+.top .grow{flex:1}
+.gsearch{position:relative;width:min(400px,36vw)}
+.gsearch input{width:100%;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:9px 12px 9px 36px;background:rgba(255,255,255,.07);color:#fff;outline:none}
+.gsearch input::placeholder{color:#9aa3d6}
+.gsearch input:focus{background:#fff;color:var(--ink);border-color:#fff}
+.gsearch svg{position:absolute;left:11px;top:10px;opacity:.8}
+.gresults{position:absolute;top:46px;left:0;right:0;background:#fff;color:var(--ink);border-radius:14px;box-shadow:var(--sh-lg);max-height:440px;overflow:auto;padding:6px;border:1px solid var(--line)}
+.gresults .it{display:block;padding:8px 10px;border-radius:8px;color:var(--ink)}
+.gresults .it:hover,.gresults .it.on{background:var(--ultra-s);text-decoration:none}
+.gresults .it small{display:block;color:var(--muted)}
+.gresults .hd{font-size:12.5px;color:var(--ultra);padding:10px 10px 4px;font-weight:700}
+.user{display:flex;align-items:center;gap:8px;color:#dfe3ff;font-weight:600;white-space:nowrap}
+.user .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),#ff6b3d);display:grid;place-items:center;color:#fff;font-weight:800;font-size:12.5px}
+.user button{background:transparent;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:6px 12px}
+.user button:hover{background:rgba(255,255,255,.08)}
+.user .tag{background:rgba(255,159,28,.18);color:var(--saffron)}
+.pv{background:rgba(255,159,28,.12);border:1px solid rgba(255,159,28,.45);color:var(--saffron);font-weight:700;border-radius:10px;padding:5px 10px;font-size:12px;white-space:nowrap}
+.pv select{border:0;background:transparent;font-weight:700;color:#fff}
+.pv select option{color:var(--ink)}
+
+main{max-width:1300px;margin:0 auto;padding:30px 26px 70px}
+.sub{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+
+/* buttons, chips, tags */
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+.btn:hover{border-color:#c9cee3;box-shadow:var(--sh)}
+.btn.pri{background:var(--ultra);color:#fff;border-color:var(--ultra)}
+.btn.pri:hover{background:var(--ultra-d)}
+.btn.gold{background:var(--saffron);border-color:var(--saffron);color:var(--night)}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn.danger{color:var(--rose)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-weight:600;font-size:13px;color:#3a4163;transition:background .12s,border-color .12s}
+.chip:hover{border-color:#c9cee3}
+.chip.on{background:var(--ultra);border-color:var(--ultra);color:#fff}
+.chip .n{color:var(--faint);margin-left:6px;font-weight:500;font-variant-numeric:tabular-nums}
+.chip.on .n{color:#c8ceff}
+.aysel{padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.aysel>.muted{color:var(--ultra)!important;font-weight:700;padding:0 6px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--ot-s);color:#475069}
+.tag.me{background:var(--me-s);color:#a85600}.tag.ke{background:var(--ke-s);color:#0b7059}.tag.ka{background:var(--ka-s);color:#2348b4}.tag.tn{background:var(--tn-s);color:#a22a68}.tag.mh{background:var(--mh-s);color:#5f35c4}
+.tag.warn{background:var(--saffron-s);color:#a85600}.tag.ok{background:var(--mint-s);color:#0b7059}.tag.grey{background:var(--ot-s);color:#5a627c}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--sh)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi b{display:block;font-family:var(--display);font-size:32px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{color:var(--muted);font-weight:500;font-size:13px}
+main>.kpis .kpi:nth-child(1){background:var(--ultra);border-color:var(--ultra)}
+main>.kpis .kpi:nth-child(1) b,main>.kpis .kpi:nth-child(1) span{color:#fff}
+main>.kpis .kpi:nth-child(1) span{opacity:.8}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 20px}
+.filters select,.filters input,.inp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;min-width:0}
+.filters select:focus,.filters input:focus,.inp:focus{border-color:var(--ultra);outline:none;box-shadow:0 0 0 4px rgba(44,59,209,.12)}
+
+/* home grid — each school carries its region colour and monogram */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.sc{--rc:var(--ot);--rs:var(--ot-s);display:flex;flex-direction:column;gap:10px;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
+.sc::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--rc)}
+.sc:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:transparent;text-decoration:none}
+.r-me{--rc:var(--me);--rs:var(--me-s)}.r-ke{--rc:var(--ke);--rs:var(--ke-s)}.r-ka{--rc:var(--ka);--rs:var(--ka-s)}.r-tn{--rc:var(--tn);--rs:var(--tn-s)}.r-mh{--rc:var(--mh);--rs:var(--mh-s)}
+.sctop{display:flex;gap:12px;align-items:center}
+.mg{width:46px;height:46px;border-radius:14px;background:var(--rs);color:var(--rc);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.02em;flex:none;filter:saturate(1.1)}
+.sc .nm{font-family:var(--display);font-weight:650;font-size:17.5px;line-height:1.2}
+.sc .meta{color:var(--muted);font-size:13px}
+.sc .nums{display:flex;gap:18px;font-size:12.5px;color:var(--muted)}
+.sc .nums b{color:var(--ink);font-family:var(--display);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:3px}
+.sc .today{background:var(--saffron-s);border-radius:10px;padding:8px 10px;font-size:13px;color:#5c3a00}
+.sc .today b{font-size:12px;color:var(--saffron-d);display:block;font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.mini i{font-style:normal;font-size:9.5px;text-align:center;padding:3px 0;border-radius:5px;background:var(--line2);color:var(--faint);font-weight:600}
+.mini i.on{background:var(--rc);color:#fff}
+.empty{color:var(--muted);text-align:center;padding:32px}
+
+/* school page */
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-weight:600;margin-bottom:14px}
+.hero{--rc:var(--saffron);position:relative;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--rc) 55%,transparent) 0%,transparent 45%),linear-gradient(160deg,var(--ultra) 0%,var(--ultra-d) 70%);color:#dfe3ff;border-radius:26px;padding:30px 32px 26px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;overflow:hidden;box-shadow:var(--sh-lg)}
+.hero .wm{position:absolute;right:-10px;bottom:-46px;font-family:var(--display);font-weight:800;font-size:210px;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.16);pointer-events:none;user-select:none}
+.hero>*:not(.wm){position:relative;z-index:1}
+.hero h1{color:#fff;font-size:38px;max-width:22ch}
+.hero .facts{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;gap:10px;margin-top:22px;color:#c3c9f5;font-size:12px}
+.hero .facts>div{padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.hero .facts b{color:#fff;display:block;font-family:var(--display);font-size:20px;font-weight:650;line-height:1.2;margin-bottom:1px}
+.hero .tag{background:rgba(255,255,255,.14);color:#fff}
+.hero .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.22)}
+.hero .btn:hover{background:rgba(255,255,255,.18);box-shadow:none}
+.tabs{display:flex;gap:4px;margin:20px 0 18px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto;box-shadow:var(--sh)}
+.tabs a{padding:8px 14px;font-weight:600;color:var(--muted);border-radius:10px;white-space:nowrap}
+.tabs a.on{color:#fff;background:var(--ultra);text-decoration:none}
+.tabs a:hover{text-decoration:none;color:var(--ink)}
+.tabs a.on:hover{color:#fff}
+.tabs a .n{font-size:11.5px;background:var(--line2);border-radius:999px;padding:1px 7px;margin-left:6px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.tabs a.on .n{background:rgba(255,255,255,.2);color:#fff}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:20px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;font-size:13.5px}
+.kv .fact{background:#f8f9fd;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;min-width:0}
+.kv .fact:last-child:nth-child(odd){grid-column:1/-1}
+.kv dt{color:var(--muted);font-size:12px;margin-bottom:2px}
+.kv dd{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--ink);font-weight:500}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plan .p{background:var(--saffron-s);border-radius:14px;padding:12px 14px;min-height:76px;border:1px solid #ffe0b0}
+.plan .p b{display:block;font-size:12.5px;color:var(--saffron-d);margin-bottom:4px;font-weight:700}
+.plan .p div{white-space:pre-wrap;font-size:13.5px}
+.plan .p.nil{background:#f8f9fd;border-color:var(--line2)}
+.plan .p.nil b,.plan .p.nil div{color:var(--faint)}
+.sec{margin-bottom:0}
+.sec summary{cursor:pointer;font-family:var(--display);font-weight:650;font-size:16px;padding:2px 0}
+.sec .src{font-family:var(--body);font-size:12px;color:var(--faint);font-weight:400}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:96px 1fr 56px;gap:10px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--ultra),#6f7bff)}
+.bar span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* users-this-year card */
+.users{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.users div{border-radius:14px;padding:12px 14px;background:var(--ultra-s);border:1px solid #dfe3ff}
+.users a:last-child div{background:var(--saffron-s);border-color:#ffe0b0}
+.users b{display:block;font-family:var(--display);font-size:30px;color:var(--ultra-d);font-variant-numeric:tabular-nums;line-height:1.1}
+.users a:last-child b{color:var(--saffron-d)}
+.users span{color:var(--muted);font-size:13px}
+.users a:hover{text-decoration:none}
+
+/* tables */
+.tblwrap{max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;padding:11px 12px;border-bottom:1px solid var(--line);background:#f8f9fd;position:sticky;top:0;z-index:1;white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tbl tbody tr:nth-child(even) td{background:#fbfbfe}
+.tbl tr:hover td{background:var(--ultra-s)}
+.board td{min-width:160px;white-space:pre-wrap}
+.board td:first-child{min-width:200px;font-weight:700}
+.muted{color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+.yrs{display:flex;gap:3px;flex-wrap:wrap}
+.yrs i{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--line2);color:#4b5272;white-space:nowrap}
+.yrs i.cur{background:var(--ultra);color:#fff}
+.masked{color:var(--faint);font-style:italic}
+
+/* log */
+.log{display:flex;flex-direction:column;gap:8px}
+.lg{display:grid;grid-template-columns:96px 1fr auto;gap:14px;padding:11px 14px;border:1px solid var(--line2);border-radius:14px;background:#fbfbfe}
+.lg .d{font-weight:700;color:var(--ultra);font-size:13px;font-variant-numeric:tabular-nums}
+.lg .d small{display:block;color:var(--muted);font-weight:400}
+.lg .t{font-weight:600}
+.lg .n{white-space:pre-wrap;color:#3a4163;font-size:13.5px;margin-top:2px}
+
+/* docs */
+.docs{display:flex;flex-direction:column;gap:6px}
+.doc{display:flex;gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .12s,box-shadow .12s}
+.doc:hover{border-color:#c9cee3;box-shadow:var(--sh)}
+.doc .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#fff;flex:none}
+.ic.Folder{background:#8a92ad}.ic.PDF{background:var(--rose)}.ic.Doc{background:var(--ka)}.ic.Sheet,.ic.Excel{background:var(--mint)}.ic.Slides{background:var(--saffron)}.ic.Link,.ic.File,.ic.Shortcut{background:var(--ultra-d)}
+.doc .tt{flex:1;min-width:0}
+.doc .tt a{font-weight:600;color:var(--ink)}
+.doc .tt small{display:block;color:var(--muted)}
+
+/* modal, toast */
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(15,22,56,.55);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:20px}
+.modal .box{background:#fff;border-radius:22px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:24px 26px;box-shadow:var(--sh-lg)}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:13px;color:#3a4163}
+.form input,.form select,.form textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--ultra);outline:none;box-shadow:0 0 0 4px rgba(44,59,209,.12)}
+.form textarea{min-height:80px;resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;z-index:60;box-shadow:var(--sh-lg)}
+
+/* sign-in */
+/* ---------- sign-in ---------- */
+.auth{min-height:100dvh;display:grid;grid-template-columns:1.08fr .92fr;background:var(--night)}
+.auth-art{position:relative;overflow:hidden;isolation:isolate;padding:clamp(32px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:36px;color:#e7eaff;background:linear-gradient(152deg,#232ea8 0%,#161f6e 46%,#0d1333 100%)}
+.auth-art>*{position:relative;z-index:2}
+.blob{position:absolute;z-index:0;border-radius:50%;filter:blur(64px);opacity:.72;will-change:transform}
+.blob.b1{width:46vw;height:46vw;min-width:340px;min-height:340px;top:-16%;right:-14%;background:radial-gradient(circle,#ff9f1c 0%,rgba(255,159,28,0) 68%);animation:drift1 22s ease-in-out infinite alternate}
+.blob.b2{width:38vw;height:38vw;min-width:280px;min-height:280px;bottom:-20%;left:-12%;background:radial-gradient(circle,#4f63ff 0%,rgba(79,99,255,0) 70%);animation:drift2 26s ease-in-out infinite alternate}
+.blob.b3{width:26vw;height:26vw;min-width:200px;min-height:200px;top:38%;left:46%;background:radial-gradient(circle,#0fa47f 0%,rgba(15,164,127,0) 70%);opacity:.45;animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate3d(-7%,9%,0) scale(1.14)}}
+@keyframes drift2{to{transform:translate3d(9%,-8%,0) scale(1.1)}}
+@keyframes drift3{to{transform:translate3d(-11%,-12%,0) scale(1.2)}}
+.auth-art .mesh{position:absolute;inset:0;z-index:1;opacity:.17;background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.55) 1px,transparent 1px);background-size:68px 68px;mask-image:radial-gradient(120% 90% at 20% 10%,#000 0%,transparent 72%)}
+.auth-brand{display:flex;align-items:center;gap:13px}
+.auth-mark{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:27px;color:#1b247c;background:linear-gradient(145deg,#ffd27a,#ff9f1c);box-shadow:0 10px 26px -8px rgba(255,159,28,.75),inset 0 1px 0 rgba(255,255,255,.65)}
+.auth-brand b{font-family:var(--display);font-size:25px;letter-spacing:-.02em;display:block;line-height:1.1;color:#fff}
+.auth-brand small{font-size:12.5px;color:#a8b1ee;letter-spacing:.09em;text-transform:uppercase}
+.auth-art h1{font-family:var(--display);font-size:clamp(34px,4.6vw,56px);line-height:1.04;letter-spacing:-.03em;margin:0 0 16px;color:#fff;max-width:14ch}
+.auth-art h1 em{font-style:normal;color:var(--saffron)}
+.auth-art p.lede{margin:0;font-size:clamp(15px,1.4vw,17.5px);line-height:1.55;color:#c2c9f7;max-width:46ch}
+.auth-pts{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:13px;max-width:44ch}
+.auth-pts li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;color:#d7dcff;line-height:1.45}
+.auth-pts svg{flex:none;margin-top:2px;color:var(--saffron)}
+.ladder{display:flex;gap:5px;flex-wrap:wrap;margin-top:28px}
+.ladder i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:700;color:#9aa4e8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);animation:lad 7s ease-in-out infinite}
+@keyframes lad{0%,74%,100%{background:rgba(255,255,255,.07);color:#9aa4e8;border-color:rgba(255,255,255,.12)}
+  82%{background:var(--saffron);color:#1b247c;border-color:var(--saffron);transform:translateY(-3px)}}
+.auth-foot{font-size:12.5px;color:#8e98dc;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.auth-side{display:grid;place-items:center;padding:clamp(28px,4vw,48px);background:var(--paper)}
+.auth-card{width:100%;max-width:412px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(28px,3.4vw,40px);box-shadow:0 2px 6px rgba(21,26,51,.05),0 36px 70px -30px rgba(27,36,124,.45);animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.auth-card h2{font-family:var(--display);font-size:27px;letter-spacing:-.02em;margin:0 0 7px}
+.auth-card .sub{margin:0 0 24px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:#fff;font:600 15px/1 var(--body);color:var(--ink);cursor:pointer;transition:box-shadow .18s,transform .18s,border-color .18s}
+.gbtn:hover{border-color:#c9cfe4;box-shadow:0 10px 24px -12px rgba(27,36,124,.5);transform:translateY(-1px)}
+.gbtn:active{transform:translateY(0)}
+.gbtn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none}
+.gbtn .spinner{width:17px;height:17px;border-width:2px}
+.auth-rule{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--faint);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.auth-rule::before,.auth-rule::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-note{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+.auth-err{margin:16px 0 0;padding:11px 13px;border-radius:12px;background:var(--rose-s);color:#8c1f31;font-size:13.5px;line-height:1.45}
+.auth-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--ultra-s);color:var(--ultra-d);font-size:12px;font-weight:700;margin-bottom:16px}
+@media (max-width:900px){
+  .auth{grid-template-columns:1fr}
+  .auth-art{min-height:auto;gap:24px;padding:30px 24px 34px}
+  .auth-art h1{font-size:30px;max-width:none}
+  .auth-pts,.ladder,.auth-foot{display:none}
+  .auth-side{padding:24px 20px 44px}
+}
+@media (prefers-reduced-motion:reduce){.blob,.ladder i,.auth-card{animation:none!important}}
+.note{background:var(--ultra-s);border:1px solid #dfe3ff;border-radius:14px;padding:11px 14px;font-size:13.5px;color:#2b3366}
+.note.pv-note{background:var(--saffron-s);border-color:#ffe0b0;color:#5c3a00}
+
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.plan{grid-template-columns:1fr}.nav{display:none}.gsearch{width:auto;flex:1}.user span{display:none}.hero h1{font-size:28px}.hero .wm{font-size:140px}.pv{display:none}}
+@media (max-width:560px){main{padding:18px 14px 50px}.top{padding:10px 14px}.hero{padding:22px 20px;border-radius:20px}.kv{grid-template-columns:1fr}}
+@media print{.top,.tabs,.btn{display:none!important}main{padding:0}}
+
+/* Drive tree */
+.btn.xs{padding:3px 9px;font-size:12px;border-radius:8px;min-height:0}
+.dn{border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0}
+.dn.f{display:flex;gap:10px;align-items:flex-start;padding:9px 11px}
+.dn .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex:none}
+.dn .tt{flex:1;min-width:0}.dn .tt a,.dn .tt b{font-weight:600;color:var(--ink);word-break:break-word}
+.dn .tt small{display:block;color:var(--muted);font-size:12px}
+.dn.d>summary{display:flex;gap:10px;align-items:center;padding:9px 11px;cursor:pointer;list-style:none}
+.dn.d>summary::-webkit-details-marker{display:none}
+.dn.d>summary::before{content:"▸";color:var(--muted);font-size:12px;width:10px;flex:none}
+.dn.d[open]>summary::before{content:"▾"}
+.dn.d[open]>summary{border-bottom:1px solid var(--line);background:#f8f9fd;border-radius:12px 12px 0 0}
+.dact{display:flex;gap:6px;flex:none}
+.dk{padding:4px 10px 8px 22px}
+.dmore{color:var(--muted);font-size:13px;padding:8px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.snip{font-size:12.5px;color:#4b5272;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.snip.full{-webkit-line-clamp:unset}
+.ic.Word{background:var(--ka)}.ic.PowerPoint{background:var(--saffron)}.ic.Image,.ic.Video{background:var(--mh)}.ic.CSV,.ic.Form{background:var(--ultra-d)}
+@media(max-width:640px){.dact .btn.xs:first-child{display:none}.dk{padding-left:10px}}
+
+/* sessions & sitrep */
+.kpis{display:flex;flex-wrap:wrap;gap:10px}
+.card .kpi{box-shadow:none;background:#f8f9fd;border-color:var(--line2);min-width:130px;padding:10px 14px}
+.card .kpi b{font-size:26px}.kpi small{display:block;font-size:12px;color:var(--faint)}
+.tag.p-STEP{background:var(--ka-s);color:#2348b4}.tag.p-SCOrE{background:var(--mint-s);color:#0b7059}.tag.p-PALM{background:var(--tn-s);color:#a22a68}.tag.p-IASPIRE{background:var(--mh-s);color:#5f35c4}.tag.p-EB,.tag.p-Subject-wise,.tag.p-Session{background:var(--ot-s);color:#4b5272}
+.ok{color:var(--mint);font-weight:700;white-space:nowrap}
+.st{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ot-s);white-space:nowrap}.st.ok{background:var(--mint-s);color:#0b7059}.st.warn{background:var(--saffron-s);color:#a85600}.st.bad{background:var(--rose-s);color:#b42339}
+td.gap{background:var(--rose-s)!important;color:#b42339;font-weight:700}
+.tbl.ses td{vertical-align:top}
+
+/* contract */
+.contract h2{font-size:22px}
+.ladwrap{margin:18px 0 6px}
+.ladder{display:grid;grid-template-columns:repeat(13,1fr);gap:5px}
+.ladder span{position:relative;height:52px;border-radius:12px;background:#f3f4f9;border:1px solid var(--line2);display:grid;place-items:center}
+.ladder b{font-family:var(--display);font-size:16px;font-weight:650;color:#b3b8cf}
+.ladder span.on{background:linear-gradient(170deg,#4655ec,var(--ultra-d));border-color:transparent;box-shadow:0 8px 16px -10px rgba(27,36,124,.9)}
+.ladder span.on b{color:#fff}
+.ladder span.comp{background:var(--saffron-s);border:1px dashed #ffbf66}
+.ladder span.comp b{color:var(--saffron-d)}
+.ladkey{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)}
+.ladkey .k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:#f3f4f9;border:1px solid var(--line)}
+.ladkey .k.on{background:var(--ultra);border-color:var(--ultra)}.ladkey .k.comp{background:var(--saffron-s);border:1px dashed #ffbf66}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:16px 0 4px}
+.fgrid div{background:#f8f9fd;border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.fgrid span{display:block;font-size:12px;color:var(--muted)}
+.fgrid b{font-weight:600;font-size:14px}
+.cth{font-family:var(--display);font-size:15.5px;margin:22px 0 10px;font-weight:650}
+.bands{display:flex;flex-direction:column;gap:8px}
+.band{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px;border-radius:14px;background:#fbfbfe;border:1px solid var(--line2);align-items:start}
+.band .bl{font-weight:700;font-size:13px;color:var(--ultra);padding-top:4px}
+.subj{display:inline-block;font-size:12.5px;padding:4px 11px;border-radius:999px;background:#fff;color:#2b3366;border:1px solid #dfe3ff}
+.svc{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px}
+.svc li{padding:4px 0 4px 24px;position:relative}
+.svc li::before{content:"✓";position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;background:var(--mint-s);color:var(--mint);font-size:10px;font-weight:800;display:grid;place-items:center}
+.src-note{font-size:12px;color:var(--faint);margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line2)}
+@media (max-width:900px){.hero .facts{grid-template-columns:repeat(2,1fr)}.ladder{grid-template-columns:repeat(7,1fr)}.svc{grid-template-columns:1fr}.band{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+
+.pwc{white-space:nowrap}.pwc code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--saffron-s);color:#5c3a00;padding:1px 6px;border-radius:6px}
+.pwc .dots{letter-spacing:2px;color:var(--faint)}.pwc .un{font-size:12.5px;color:var(--muted);margin-right:4px}
+
+/* renewals */
+.rk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.rkc{border-radius:18px;padding:16px 18px;color:var(--ink);border:1px solid var(--line);background:#fff;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.rkc:hover{text-decoration:none;transform:translateY(-2px);box-shadow:var(--sh-lg)}
+.rkc b{display:block;font-family:var(--display);font-size:40px;line-height:1;font-weight:700}
+.rkc span{display:block;font-weight:600;margin-top:6px}.rkc small{display:block;color:var(--muted);margin-top:2px}
+.rkc.due{background:linear-gradient(160deg,#ff5a5f,#d6284f);border-color:transparent;color:#fff}.rkc.due small{color:#ffe1e4}
+.rkc.lapsed b{color:#b42339}.rkc.next b{color:var(--saffron-d)}.rkc.safe b{color:var(--mint)}
+.card.urgent{border:1px solid #ffc9cf;background:linear-gradient(180deg,#fff6f7,#fff 40%)}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.ucard{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.ucard:hover{text-decoration:none;border-color:#ffb3bb;box-shadow:var(--sh)}
+.ucard b{display:block;font-family:var(--display);font-weight:650}.ucard small{display:block;color:var(--muted);margin-bottom:4px}
+.ucard .tag{margin:2px 4px 0 0}
+.mg.sm{width:34px;height:34px;border-radius:10px;font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-due{background:#ffe3e6;color:#b42339}.p-lapsed{background:#2a1f3d;color:#fff}.p-next{background:var(--saffron-s);color:#a85600}.p-safe{background:var(--mint-s);color:#0b7059}.p-none{background:var(--ot-s);color:#5a627c}
+.tlb{margin-top:22px}.tlb h3{font-size:15px}
+.tlaxis,.tlr{display:grid;grid-template-columns:240px 1fr 190px;gap:14px;align-items:center}
+.tlaxis .ticks{position:relative;height:22px;border-bottom:1px solid var(--line)}
+.tlaxis .ticks span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--faint);top:0}
+.tlaxis .today{position:absolute;top:-4px;bottom:-9999px;width:0;border-left:2px dashed var(--ultra);pointer-events:none;z-index:0}
+.tlaxis .today em{position:absolute;top:-16px;left:4px;font-style:normal;font-size:11px;font-weight:700;color:var(--ultra)}
+.tlb{position:relative;overflow:hidden}
+.tlr{padding:7px 0;border-bottom:1px solid var(--line2)}
+.tln{display:flex;gap:10px;align-items:center;color:var(--ink);min-width:0}.tln:hover{text-decoration:none}
+.tln b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.tln small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.tlt{position:relative;height:16px;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--line2) calc(12.5% - 1px) 12.5%);border-radius:8px}
+.tlt .bar{position:absolute;top:2px;height:12px;border-radius:999px;background:var(--ultra)}
+.tlt .mbar{position:absolute;top:5px;height:6px;border-radius:999px;background:repeating-linear-gradient(90deg,#b9c0ee 0 6px,transparent 6px 10px)}
+.tlt .dot{position:absolute;top:-2px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--ultra)}
+.b-due .bar{background:linear-gradient(90deg,#ff8a8f,#d6284f)}.b-due .dot{border-color:#d6284f}
+.b-next .bar{background:linear-gradient(90deg,#ffc56b,var(--saffron))}.b-next .dot{border-color:var(--saffron-d)}
+.b-safe .bar{background:linear-gradient(90deg,#5fd6b9,var(--mint))}.b-safe .dot{border-color:var(--mint)}
+.b-lapsed .bar{background:#9aa0b8}.b-lapsed .dot{border-color:#2a1f3d}
+.tle{display:flex;gap:8px;align-items:center;justify-content:flex-end}.tle b{font-weight:600;font-size:13px;white-space:nowrap}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:999px;margin-left:8px}
+.lg-due{background:#d6284f}.lg-next{background:var(--saffron)}.lg-safe{background:var(--mint)}.lg-lapsed{background:#9aa0b8}.lg-m{background:repeating-linear-gradient(90deg,#b9c0ee 0 4px,transparent 4px 7px)}
+.rbanner{display:flex;gap:14px;align-items:center;margin-top:18px;padding:12px 16px;border-radius:16px;background:linear-gradient(100deg,#d6284f,#ff5a5f);color:#fff;box-shadow:0 14px 30px -18px rgba(214,40,79,.9)}
+.rbanner:hover{text-decoration:none;filter:brightness(1.05)}
+.rbanner b{font-family:var(--display);font-size:30px;line-height:1}.rbanner span{flex:1}.rbanner em{font-style:normal;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}
+.endchip{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
+.endchip:hover{text-decoration:none;filter:brightness(1.05)}
+.hero .endchip.p-safe{background:rgba(15,164,127,.22);color:#b9f3e3}.hero .endchip.p-next{background:rgba(255,159,28,.22);color:#ffd9a3}.hero .endchip.p-due{background:#ff5a5f;color:#fff}.hero .endchip.p-lapsed{background:rgba(255,255,255,.16);color:#fff}.hero .endchip.p-none{background:rgba(255,255,255,.12);color:#dfe3ff}
+@media (max-width:900px){.rk{grid-template-columns:1fr 1fr}.tlaxis,.tlr{grid-template-columns:150px 1fr 120px}.tle{flex-direction:column;align-items:flex-end;gap:2px}}
+
+/* UX polish */
+.kbd{position:absolute;right:9px;top:8px;font:600 11px/1 var(--body);color:#9aa3d6;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 6px;pointer-events:none}
+.gsearch input:focus+.kbd{display:none}
+.so-i{display:none}
+.sortl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.cend{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px;align-self:flex-start}
+.cend.p-due{background:#ffe3e6;color:#b42339}.cend.p-lapsed{background:#ede9f6;color:#4b3a74}
+.board td:empty::after{content:"—";color:#c7cbdc}
+.mnav{display:none}
+@media (max-width:900px){
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(15,22,56,.96);backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid rgba(255,255,255,.08)}
+  .mnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#9aa3d6;font-size:11px;font-weight:600;padding:6px 0;border-radius:12px}
+  .mnav a.on{color:#fff;background:rgba(255,255,255,.08)}.mnav a:hover{text-decoration:none}
+  main{padding-bottom:96px}
+  .so-t,.brand small,.kbd,.user>span:not(.av){display:none}.so-i{display:block}
+  .user button{padding:6px 8px}
+  .top{gap:10px}.gsearch{min-width:0}
+  main>.kpis{display:grid;grid-template-columns:1fr 1fr}
+  .rbanner{flex-wrap:wrap}.rbanner b{font-size:26px}
+  .filters{gap:8px}.filters select,.filters input{flex:1 1 140px}
+  .hero{padding-bottom:22px}.hero .wm{font-size:110px;bottom:-26px}
+}
+
+/* drive scan */
+.scanrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:16px}
+.scanstat{background:#f8f9fd;border:1px solid var(--line2);border-radius:14px;padding:12px 14px}
+.scanstat span{display:block;font-size:12px;color:var(--muted)}.scanstat b{display:block;font-family:var(--display);font-size:22px;font-weight:650}.scanstat small{color:var(--muted)}
+.scanprog{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ultra-s);color:#2b3366;font-size:13.5px}
+.scanprog .spinner{width:20px;height:20px;border-width:3px;flex:none}
+</style>
+</head>
+<body>
+<div id="app"><div class="boot"><div class="spinner"></div><p>Loading Accord…</p></div></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>// Firebase adapter for Accord (EduBrisk).
+// Paste the web config of the NEW Firebase project below (Firebase console → Project settings → Your apps → Web app).
+// The web config is public by design; access is controlled by firestore.rules.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDdrfW7ir2lVuwAoQcl96cXkIZDtSN1Arc",
+  authDomain: "accord-d27ce.firebaseapp.com",
+  projectId: "accord-d27ce",
+  storageBucket: "accord-d27ce.firebasestorage.app",
+  messagingSenderId: "1033438761189",
+  appId: "1:1033438761189:web:bdb3d82309d79393b6840c"
+};
+
+const V = "13.5.1";
+const CONFIGURED = !FIREBASE_CONFIG.apiKey.startsWith("PASTE");
+
+window.EB_BACKEND = (async () => {
+  if (!CONFIGURED) return { configured: false };
+  const appMod = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const authMod = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = appMod.initializeApp(FIREBASE_CONFIG);
+  const auth = authMod.getAuth(app);
+  const db = fs.getFirestore(app);
+  const ref = (path) => fs.doc(db, ...path.split("/"));
+  const fix = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === undefined ? null : v)));
+  const stamp = (o) => { const c = fix(o); for (const k in c) if (c[k] === "__SERVER_TIME__") c[k] = fs.serverTimestamp(); return c; };
+  const read = (snap) => { const d = snap.data(); for (const k in d) if (d[k] && typeof d[k].toMillis === "function") d[k] = d[k].toMillis(); return { _id: snap.id, ...d }; };
+  const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
+  const provider = () => { const p = new authMod.GoogleAuthProvider(); p.addScope(DRIVE_SCOPE); p.setCustomParameters({ prompt: "select_account" }); return p; };
+  const keep = (r) => { const c = authMod.GoogleAuthProvider.credentialFromResult(r); if (c && c.accessToken) sessionStorage.setItem("eb_dt", JSON.stringify({ t: c.accessToken, x: Date.now() + 50 * 60e3 })); return r; };
+  return {
+    configured: true,
+    projectId: FIREBASE_CONFIG.projectId,
+    onAuth: (cb) => authMod.onAuthStateChanged(auth, (u) => cb(u ? { email: (u.email || "").toLowerCase(), name: u.displayName || u.email, verified: u.emailVerified, photo: u.photoURL } : null)),
+    signIn: () => authMod.signInWithPopup(auth, provider()).then(keep),
+    // Google access token for read-only Drive browsing (live folder contents). Kept for this browser tab only (~50 min).
+    driveToken: async (interactive) => {
+      const t = JSON.parse(sessionStorage.getItem("eb_dt") || "null");
+      if (t && t.x > Date.now()) return t.t;
+      if (!interactive) return null;
+      keep(await authMod.reauthenticateWithPopup(auth.currentUser, provider()));
+      return JSON.parse(sessionStorage.getItem("eb_dt") || "{}").t;
+    },
+    signOut: () => authMod.signOut(auth),
+    get: async (path) => { const s = await fs.getDoc(ref(path)); return s.exists() ? read(s) : null; },
+    list: async (col, field, op, value) => {
+      const c = fs.collection(db, col);
+      const q = field ? fs.query(c, fs.where(field, op, value)) : c;
+      const s = await fs.getDocs(q); return s.docs.map(read);
+    },
+    set: (path, data, merge = false) => fs.setDoc(ref(path), stamp(data), { merge }),
+    add: async (col, data) => (await fs.addDoc(fs.collection(db, col), stamp(data))).id,
+    del: (path) => fs.deleteDoc(ref(path)),
+    // ops: [{op:'set'|'del', path, data, merge}] – committed in batches of 400
+    batch: async (ops, onProgress) => {
+      for (let i = 0; i < ops.length; i += 400) {
+        const b = fs.writeBatch(db);
+        for (const o of ops.slice(i, i + 400)) o.op === "del" ? b.delete(ref(o.path)) : b.set(ref(o.path), stamp(o.data), { merge: !!o.merge });
+        await b.commit(); onProgress && onProgress(Math.min(i + 400, ops.length), ops.length);
+      }
+    },
+  };
+})();
+</script>
+<script>// Accord · EduBrisk — school engagements and contracts in one place.
+// Views: Schools (home), Engagement plan board, School page (tabs), Setup (admins).
+(() => {
+"use strict";
+const BOOTSTRAPS = ["arwa.f@edubrisk.com", "alvin.j@edubrisk.com"];
+const REGIONS = ["Middle East", "Kerala", "Karnataka", "Tamil Nadu", "Maharashtra"];
+const RTAG = { "Middle East": "me", Kerala: "ke", Karnataka: "ka", "Tamil Nadu": "tn", Maharashtra: "mh" };
+const LOG_TYPES = ["Meeting", "Training / workshop", "School visit", "Call", "Email / WhatsApp", "Report sent", "Contract / commercial", "Data received", "Other"];
+const DOC_CATS = ["Contracts & agreements", "Syllabus plans", "Books & textbooks", "Reports", "Training", "Drive folders", "Other"];
+const DEFAULT_ACCESS = { teachers: true, students: false, contacts: true, phones: false, documents: true };
+
+const S = { be: null, user: null, me: null, access: { ...DEFAULT_ACCESS }, schools: [], byId: {}, people: {}, contacts: {}, drive: {}, eng: {}, logs: {}, allLogs: null, route: {}, filters: { region: "", group: "", person: "", q: "" } };
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isAdmin = () => S.me && S.me.role === "admin";
+const can = (k) => isAdmin() || !!S.access[k];
+const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const fmtDate = (d) => { if (!d) return ""; const x = new Date(typeof d === "number" ? d : d + "T00:00:00"); return isNaN(x) ? String(d) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+const initials = (n) => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+const toast = (m, ms = 2600) => { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), ms); };
+const canCreds = () => !!(S.user && BOOTSTRAPS.includes(String(S.user.email || "").toLowerCase()));
+async function getCreds(id, kind) {
+  S.creds = S.creds || {};
+  const k = `${id}__${kind}`;
+  if (!(k in S.creds)) { try { const d = await S.be.get(`creds/${k}`); S.creds[k] = Object.fromEntries(((d && d.list) || []).map((r) => [r[0], { pw: r[1] || "", un: r[2] || "", ay: r[3] || "" }])); } catch (e) { console.warn(e); S.creds[k] = {}; } }
+  return S.creds[k];
+}
+const credKey = (x) => String(x.e || "").toLowerCase() || (x.id ? "id:" + String(x.id).replace(/^0+/, "") : String(x.n || "").toLowerCase() + "|" + (x.g || ""));
+const view = (s) => ({ ...s, ...(s.over || {}), plan: { ...(s.plan || {}), ...(s.planOver || {}) } });
+const linkify = (t) => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+// ---------- boot ----------
+async function boot() {
+  S.be = await window.EB_BACKEND;
+  if (!S.be.configured) return renderNotConfigured();
+  S.be.onAuth(async (u) => {
+    S.user = u; S.me = null;
+    if (!u) return renderSignIn();
+    try {
+      S.me = await S.be.get(`team/${u.email}`);
+      if (!S.me && BOOTSTRAPS.includes(u.email)) {
+        S.me = { name: u.name, role: "admin", active: true, email: u.email };
+        await S.be.set(`team/${u.email}`, { name: u.name, role: "admin", active: true, addedAt: "__SERVER_TIME__", addedBy: u.email });
+      }
+      if (!S.me || S.me.active === false) return renderNoAccess();
+      S.access = { ...DEFAULT_ACCESS, ...((await S.be.get("settings/access")) || {}) };
+      if (S.be.preview && !S.previewSeeded) { S.previewSeeded = true; await importSeed(S.be._seed, { silent: true }); }
+      await loadSchools();
+      setTimeout(() => maybeAutoScan(), 4000);
+      window.onhashchange = route; route();
+    } catch (e) { console.error(e); renderError(e); }
+  });
+}
+async function loadSchools() {
+  S.schools = (await S.be.list("schools")).filter((s) => !s.archived || isAdmin()).sort((a, b) => REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) || a.name.localeCompare(b.name));
+  S.byId = Object.fromEntries(S.schools.map((s) => [s._id, s]));
+  try { S.meta = await S.be.get("meta/import"); } catch { S.meta = null; }
+}
+
+const GOOGLE_G = `<svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1c4.1-3.8 6.6-9.4 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2.1 20.4 2.1 24s.9 6.9 2.4 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.4c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 3.9 29.9 2 24 2 15.4 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9.4 12.2-9.4z"/></svg>`;
+const TICK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+const LADDER_CELLS = ["KG", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+// The left-hand panel: brand, promise, and the grade ladder the app uses everywhere.
+function authArt() {
+  return `<section class="auth-art">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="mesh"></div>
+    <div class="auth-brand"><span class="auth-mark">A</span><span><b>Accord</b><small>EduBrisk</small></span></div>
+    <div>
+      <h1>Every school<br>agreement, <em>and</em><br>every promise kept.</h1>
+      <p class="lede">One place for what each client school signed up for, and everything the EduBrisk team has done for them since.</p>
+      <ul class="auth-pts">
+        <li>${TICK}<span>Contract scope, grades and subjects for every school, with renewal dates before they lapse</span></li>
+        <li>${TICK}<span>STEP, SCOrE, PALM and SITREP sessions, year by year, back to 2020-21</span></li>
+        <li>${TICK}<span>Teachers, students, principals and contacts, pulled from Drive and the CRM</span></li>
+        <li>${TICK}<span>Syllabus plans, books and documents, linked straight through to Drive</span></li>
+      </ul>
+      <div class="ladder" aria-hidden="true">${LADDER_CELLS.map((g, i) => `<i style="animation-delay:${(i * 0.42).toFixed(2)}s">${g}</i>`).join("")}</div>
+    </div>
+    <p class="auth-foot">EduBrisk Suite · internal use only · never share this link outside the team</p>
+  </section>`;
+}
+function authPage(inner) { $("#app").innerHTML = `<div class="auth">${authArt()}<section class="auth-side"><div class="auth-card">${inner}</div></section></div>`; }
+
+function renderNotConfigured() {
+  authPage(`<h2>Accord needs its Firebase project</h2>
+  <p class="sub">Paste the web config of the Firebase project into the <b>FIREBASE_CONFIG</b> block near the top of the second script in index.html, then reload.</p>`);
+}
+function renderSignIn() {
+  authPage(`<span class="auth-badge">EduBrisk team</span>
+  <h2>Sign in to Accord</h2>
+  <p class="sub">Use the Google account on your EduBrisk email address.</p>
+  <button class="gbtn" id="gsi">${GOOGLE_G}<span id="gsit">Continue with Google</span></button>
+  <div id="gerr"></div>
+  <div class="auth-rule">Who can get in</div>
+  <p class="auth-note">Arwa and Alvin are admins. Everyone else needs to be added under Setup → Team first, and sees only the tabs the admins switch on.</p>`);
+  const b = $("#gsi");
+  b.onclick = async () => {
+    b.disabled = true; $("#gerr").innerHTML = "";
+    $("#gsit").innerHTML = '<span class="spinner" style="display:inline-block;vertical-align:-3px;margin-right:8px"></span>Opening Google…';
+    try { await S.be.signIn(); } catch (e) {
+      const m = String(e && (e.code || e.message) || e);
+      const friendly = /popup-closed|cancelled-popup/.test(m) ? "Sign-in window was closed before it finished."
+        : /popup-blocked/.test(m) ? "Your browser blocked the Google window. Allow pop-ups for this page and try again."
+        : /unauthorized-domain/.test(m) ? "This web address is not on the Firebase project's authorised domains. Add it under Authentication → Settings → Authorised domains."
+        : /operation-not-allowed/.test(m) ? "Google sign-in is not switched on yet in the Firebase project (Authentication → Sign-in method)."
+        : m;
+      $("#gerr").innerHTML = `<p class="auth-err">${esc(friendly)}</p>`;
+      b.disabled = false; $("#gsit").textContent = "Continue with Google";
+    }
+  };
+}
+function renderNoAccess() {
+  authPage(`<h2>No access yet</h2>
+  <p class="sub">${esc(S.user.email)} is not on the Accord team list. Ask Arwa or Alvin to add you in Setup → Team.</p>
+  <button class="btn" id="so">Sign out</button>`);
+  $("#so").onclick = () => S.be.signOut();
+}
+function renderError(e) {
+  $("#app").innerHTML = `<main><div class="card"><h2>Something went wrong</h2><p class="sub">${esc(e.message || e)}</p>
+  <p class="sub">If this says "Missing or insufficient permissions", the Firestore rules may not be published yet, or your email is not on the team list.</p>
+  <button class="btn" onclick="location.reload()">Reload</button></div></main>`;
+}
+
+// ---------- shell ----------
+function shell(active, body) {
+  const pv = S.be.preview ? `<span class="pv">Preview · view as <select id="viewas"><option value="admin"${isAdmin() ? " selected" : ""}>Admin</option><option value="member"${!isAdmin() ? " selected" : ""}>Team member</option></select></span>` : "";
+  $("#app").innerHTML = `<div class="top">
+    <a class="brand" href="#/"><span class="logo">A</span><span>Accord<br><small>EduBrisk · engagements &amp; contracts</small></span></a>
+    <nav class="nav"><a href="#/" class="${active === "home" ? "on" : ""}">Schools</a><a href="#/renewals" class="${active === "renewals" ? "on" : ""}">Renewals</a><a href="#/plan" class="${active === "plan" ? "on" : ""}">Engagement plan</a>${isAdmin() ? `<a href="#/setup" class="${active === "setup" ? "on" : ""}">Setup</a>` : ""}</nav>
+    <div class="grow"></div>
+    <div class="gsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="gq" placeholder="Search schools, teachers, students…" autocomplete="off" aria-label="Search"><kbd class="kbd">/</kbd><div class="gresults" id="gr" hidden></div></div>
+    ${pv}
+    <div class="user"><span class="av">${esc(initials(S.me.name || S.user.name))}</span><span>${esc((S.me.name || S.user.name || "").split(" ")[0])}${isAdmin() ? ' <span class="tag" style="background:var(--gold);color:var(--navy)">Admin</span>' : ""}</span><button id="so" title="Sign out"><span class="so-t">Sign out</span><svg class="so-i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></button></div>
+  </div><main id="main">${body}</main>
+  <nav class="mnav" aria-label="Main">${[["home", "#/", "Schools", "M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"], ["renewals", "#/renewals", "Renewals", "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"], ["plan", "#/plan", "Plan", "M4 6h16M4 12h10M4 18h7"], ...(isAdmin() ? [["setup", "#/setup", "Setup", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"]] : [])].map(([k, h, l, d]) => `<a href="${h}" class="${active === k ? "on" : ""}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></a>`).join("")}</nav>`;
+  $("#so").onclick = () => S.be.signOut();
+  if (!S._kb) { S._kb = 1; document.addEventListener("keydown", (e) => { if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); const q = $("#gq"); if (q) q.focus(); } if (e.key === "Escape" && document.activeElement && document.activeElement.id === "gq") document.activeElement.blur(); }); }
+  if ($("#viewas")) $("#viewas").onchange = (e) => { S.previewSeeded = true; S.be.viewAs(e.target.value); };
+  wireSearch();
+}
+
+// ---------- global search ----------
+function wireSearch() {
+  const inp = $("#gq"), box = $("#gr");
+  let timer;
+  inp.oninput = () => { clearTimeout(timer); timer = setTimeout(() => runSearch(inp.value.trim()), 160); };
+  inp.onkeydown = (e) => { if (e.key === "Escape") { box.hidden = true; inp.blur(); } if (e.key === "Enter") { const a = box.querySelector("a.it"); if (a) location.hash = a.getAttribute("href"); box.hidden = true; } };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".gsearch")) box.hidden = true; });
+}
+async function runSearch(q) {
+  const box = $("#gr"); if (!box) return;
+  if (q.length < 2) { box.hidden = true; return; }
+  const ql = q.toLowerCase();
+  const sch = S.schools.filter((s) => [s.name, s.short, ...(s.aliases || [])].join(" ").toLowerCase().includes(ql)).slice(0, 8);
+  let html = sch.length ? `<div class="hd">Schools</div>` + sch.map((s) => `<a class="it" href="#/s/${s._id}"><b>${esc(view(s).name)}</b><small>${esc(s.region)} · ${esc(view(s).grades || "")}</small></a>`).join("") : "";
+  box.innerHTML = html + (q.length >= 3 && (can("teachers") || can("students")) ? `<div class="hd">People</div><div class="it muted" id="pplsearch">Searching teachers & students…</div>` : "") || `<div class="it muted">No matches</div>`;
+  box.hidden = false;
+  if (q.length >= 3 && (can("teachers") || can("students"))) {
+    await loadAllPeople();
+    if ($("#gq").value.trim() !== q) return;
+    const hits = [];
+    for (const [sid, p] of Object.entries(S.people)) {
+      for (const kind of ["teachers", "students"]) {
+        if (!can(kind)) continue;
+        for (const x of p[kind] || []) if ((x.n || "").toLowerCase().includes(ql) || (x.e || "").toLowerCase().includes(ql)) { hits.push({ sid, kind, x }); if (hits.length > 25) break; }
+      }
+    }
+    const el = $("#pplsearch"); if (!el) return;
+    el.outerHTML = hits.length ? hits.map(({ sid, kind, x }) => `<a class="it" href="#/s/${sid}/${kind}?q=${encodeURIComponent(x.n)}"><b>${esc(x.n)}</b><small>${kind === "teachers" ? "Teacher" : "Student" + (x.g ? " · Gr " + esc(x.g) + (x.sec ? " " + esc(x.sec) : "") : "")} · ${esc(S.byId[sid] ? S.byId[sid].short : sid)}${x.e ? " · " + esc(x.e) : ""}</small></a>`).join("") : `<div class="it muted">No teachers or students match</div>`;
+  }
+}
+function loadAllPeople() {
+  if (!S._allP) S._allP = (async () => {
+    const fresh = {};
+    for (const k of ["t", "s"]) {
+      if (!can(k === "t" ? "teachers" : "students")) continue;
+      const key = k === "t" ? "teachers" : "students";
+      const chunks = (await S.be.list("people", "kind", "==", k)).sort((a, b) => a.chunk - b.chunk);
+      for (const c of chunks) { const p = (fresh[c.school] = fresh[c.school] || {}); (p[key] = p[key] || []).push(...(c.list || [])); p["_" + key] = 1; }
+    }
+    for (const [sid, p] of Object.entries(fresh)) S.people[sid] = { ...(S.people[sid] || {}), ...p };
+  })();
+  return S._allP;
+}
+// ---------- router ----------
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [path, qs] = h.split("?");
+  const parts = path.split("/").filter(Boolean);
+  S.route = { parts, qs: new URLSearchParams(qs || "") };
+  if (parts[0] === "s" && parts[1]) return schoolPage(parts[1], parts[2] || "overview");
+  if (parts[0] === "plan") return planBoard();
+  if (parts[0] === "renewals") return renewals();
+  if (parts[0] === "setup" && isAdmin()) return setupPage(parts[1] || "team");
+  return home();
+}
+
+// ---------- renewals (CEO view) ----------
+const DAY = 86400000;
+function renewalOf(s) {
+  const x = ((s.contract || {}).x) || {};
+  const today = new Date(new Date().toDateString());
+  const end = x.end ? new Date(x.end + "T00:00:00") : null;
+  const days = end ? Math.round((end - today) / DAY) : null;
+  const months = days === null ? null : Math.round(days / 30.4);
+  let band, label;
+  if (!end) { band = "none"; label = "No contract in Drive"; }
+  else if (days < 0) { band = "lapsed"; label = "No current contract on file"; }
+  else if (days <= 120) { band = "due"; label = "Ends this academic year"; }
+  else if (days <= 480) { band = "next"; label = "Ends next year"; }
+  else { band = "safe"; label = "Secured"; }
+  return { x, end, days, months, band, label, master: x.masterEnd ? new Date(x.masterEnd + "T00:00:00") : null };
+}
+// a school counts as "in" an academic year if it had users, a contract covering it, or (current year) a live plan action
+const ayStart = (y) => new Date(+y.slice(0, 4), 3, 1);
+const ayEnd = (y) => new Date(+y.slice(0, 4) + 1, 2, 31);
+function activeIn(s, y) {
+  const ayc = s.ayc || {};
+  if ((ayc.t || {})[y] || (ayc.s || {})[y]) return true;
+  const x = ((s.contract || {}).x) || {};
+  if (x.start || x.end) {
+    const st = x.start ? new Date(x.start + "T00:00:00") : null;
+    const en = x.end ? new Date(x.end + "T00:00:00") : null;
+    if ((!st || st <= ayEnd(y)) && (!en || en >= ayStart(y))) return true;
+  }
+  if (y === AYS[0]) { const p = s.plan || {}; if (p.today || p.next7_15 || p.next15_30) return true; }
+  return false;
+}
+const BANDS = [["due", "Ending this academic year", "Renew before 31 March"], ["lapsed", "No current contract on file", "Latest contract in Drive has ended — check renewal paperwork"], ["next", "Ending next academic year", ""], ["safe", "Secured for 2+ years", ""], ["none", "No contract file found", ""]];
+function leftText(r) {
+  if (r.days === null) return "—";
+  if (r.days < 0) { const m = Math.round(-r.days / 30.4); return m >= 1 ? `ended ${m} mo ago` : `ended ${-r.days} d ago`; }
+  if (r.days < 62) return `${r.days} days left`;
+  return r.months < 24 ? `${r.months} months left` : `${(r.days / 365).toFixed(1)} years left`;
+}
+function renewals() {
+  const all = S.schools.map(view).filter((s) => !s.archived);
+  const rows = all.map((s) => ({ s, r: renewalOf(s) })).sort((a, b) => (a.r.end ? a.r.end.getTime() : 9e15) - (b.r.end ? b.r.end.getTime() : 9e15) || a.s.name.localeCompare(b.s.name));
+  const by = Object.fromEntries(BANDS.map(([k]) => [k, rows.filter((x) => x.r.band === k)]));
+  const studentsAt = (list) => list.reduce((a, { s }) => a + (((s.ayc || {}).s || {})["2026-27"] || 0), 0);
+  const fence = by.due.filter(({ s }) => /fence|risk|concern/i.test(s.retention || ""));
+  // timeline axis
+  const y0 = 2023, y1 = 2031; const t0 = new Date(`${y0}-04-01`).getTime(), t1 = new Date(`${y1}-03-31`).getTime();
+  const pos = (d) => Math.max(0, Math.min(100, (100 * (d.getTime() - t0)) / (t1 - t0)));
+  const now = new Date();
+  const tl = (list) => list.map(({ s, r }) => {
+    const st = r.x.start ? new Date(r.x.start + "T00:00:00") : r.end ? new Date(r.end.getTime() - 365 * DAY) : null;
+    return `<div class="tlr b-${r.band}"><a class="tln" href="#/s/${s._id}/contract"><span class="mg sm r-${RKEY(s.region)}">${esc(monogram(s))}</span><span><b>${esc(s.short || s.name)}</b><small>${esc(s.region)}${s.retention ? " · " + esc(s.retention) : ""}</small></span></a>
+      <div class="tlt">${r.end && st ? `<i class="bar" style="left:${pos(st)}%;width:${Math.max(1.2, pos(r.end) - pos(st))}%"></i>${r.master && r.master > r.end ? `<i class="mbar" style="left:${pos(r.end)}%;width:${pos(r.master) - pos(r.end)}%"></i>` : ""}<i class="dot" style="left:${pos(r.end)}%"></i>` : '<span class="muted" style="font-size:12px;padding-left:8px">no contract file</span>'}</div>
+      <div class="tle"><b>${r.end ? esc(fmtDate(r.x.end)) : "—"}</b><span class="pill p-${r.band}">${esc(leftText(r))}</span></div></div>`;
+  }).join("");
+  const axis = `<div class="tlaxis"><div></div><div class="ticks">${Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).map((y) => `<span style="left:${pos(new Date(`${y}-04-01`))}%">${y}</span>`).join("")}<i class="today" style="left:${pos(now)}%"><em>Today</em></i></div><div></div></div>`;
+  shell("renewals", `
+    <div class="row"><div><h1>Contract renewals</h1><div class="sub">Every client school's contract end date, from the contracts in Drive. Contracts run to 31 March of their final academic year.</div></div><div class="sp"></div><button class="btn" id="rcsv">Download CSV</button></div>
+    <div class="rk">
+      <a href="#rb-due" class="rkc due"><b>${by.due.length}</b><span>end on 31 Mar 2027</span><small>${studentsAt(by.due).toLocaleString("en-IN")} students this year${fence.length ? ` · ${fence.length} fence-sitters` : ""}</small></a>
+      <a href="#rb-lapsed" class="rkc lapsed"><b>${by.lapsed.length}</b><span>have no current contract on file</span><small>latest contract in Drive has ended</small></a>
+      <a href="#rb-next" class="rkc next"><b>${by.next.length}</b><span>end in 2027–28</span><small>${studentsAt(by.next).toLocaleString("en-IN")} students this year</small></a>
+      <a href="#rb-safe" class="rkc safe"><b>${by.safe.length}</b><span>secured to 2029 or later</span><small>${studentsAt(by.safe).toLocaleString("en-IN")} students this year</small></a>
+    </div>
+    ${by.due.length ? `<div class="card urgent"><div class="row"><h2 style="margin:0">Renew by 31 March 2027</h2><div class="sp"></div><span class="pill p-due">${by.due[0] ? esc(leftText(by.due[0].r)) : ""}</span></div>
+      <div class="ugrid">${by.due.map(({ s, r }) => `<a class="ucard" href="#/s/${s._id}/contract"><span class="mg r-${RKEY(s.region)}">${esc(monogram(s))}</span><div><b>${esc(s.short || s.name)}</b><small>${esc([r.x.grades ? "Gr " + String(r.x.grades).split(/\(|\n/)[0] : "", (((s.ayc || {}).s || {})["2026-27"] || 0).toLocaleString("en-IN") + " students"].filter(Boolean).join(" · "))}</small>${s.retention ? `<span class="tag ${/fence|risk/i.test(s.retention) ? "warn" : /confirm|safe/i.test(s.retention) ? "ok" : "grey"}">${esc(s.retention)}</span>` : ""}${r.master && r.master > r.end ? `<span class="tag grey">master agreement to ${r.master.getFullYear()}</span>` : ""}</div></a>`).join("")}</div></div>` : ""}
+    <div class="card" style="margin-top:20px"><div class="row"><h2 style="margin:0">Contract timeline</h2><div class="sp"></div><span class="legend"><i class="lg-due"></i>this year <i class="lg-next"></i>next year <i class="lg-safe"></i>secured <i class="lg-lapsed"></i>lapsed <i class="lg-m"></i>master agreement</span></div>
+      ${BANDS.filter(([k]) => by[k].length).map(([k, t, sub]) => `<div class="tlb" id="rb-${k}"><h3>${esc(t)} <span class="muted" style="font-weight:400">· ${by[k].length}</span></h3>${sub ? `<p class="sub" style="margin:-6px 0 8px;font-size:13px">${esc(sub)}</p>` : ""}${axis}${tl(by[k])}</div>`).join("")}
+      <p class="src-note">End dates come from the contract text where it was read (16 schools), otherwise from the contract file names in Drive. Where a file has only a date, a one-year contract is assumed and marked “estimated” on the school's Contract tab.</p></div>`);
+  $("#rcsv").onclick = () => downloadCSV("contract-renewals.csv", [["School", "Region", "Contract ends", "Status", "Time left", "Master agreement to", "Retention", "Grades", "Students 2026-27", "Contract document", "End date basis"], ...rows.map(({ s, r }) => [s.name, s.region, r.x.end || "", r.label, leftText(r), r.x.masterEnd || "", s.retention || "", r.x.grades || "", ((s.ayc || {}).s || {})["2026-27"] || 0, r.x.doc || "", r.x.endBasis || ""])]);
+}
+
+// ---------- home ----------
+function home() {
+  const F = S.filters;
+  const all = S.schools.map(view);
+  const groups = [...new Set(all.map((s) => s.group).filter(Boolean))].sort();
+  const people = [...new Set(all.flatMap((s) => [s.support?.primary, s.support?.secondary, s.support?.third, ...(s.plan?.team || [])]).filter(Boolean).map((x) => x.trim()))].sort();
+  const list = all.filter((s) => (!F.region || s.region === F.region) && (!F.group || s.group === F.group) &&
+    (!F.person || [s.support?.primary, s.support?.secondary, s.support?.third, ...(s.plan?.team || [])].some((x) => (x || "").trim() === F.person)) &&
+    (!F.q || [s.name, s.short, ...(s.aliases || [])].join(" ").toLowerCase().includes(F.q.toLowerCase())) && (F.archived ? true : !s.archived));
+  const sortBy = F.sort || "name";
+  const ren = (s) => { const r = renewalOf(s); return r.end ? r.end.getTime() : 9e15; };
+  if (sortBy === "renewal") list.sort((x, y) => { const rx = renewalOf(x), ry = renewalOf(y); const w = (r) => (r.band === "due" ? 0 : r.band === "lapsed" ? 1 : r.band === "next" ? 2 : r.band === "safe" ? 3 : 4); return w(rx) - w(ry) || ren(x) - ren(y) || x.name.localeCompare(y.name); });
+  else if (sortBy === "students") list.sort((x, y) => cntAY(y, "s") - cntAY(x, "s"));
+  else if (sortBy === "action") list.sort((x, y) => (!!(y.plan && (y.plan.today || y.plan.next7_15)) - !!(x.plan && (x.plan.today || x.plan.next7_15))) || x.name.localeCompare(y.name));
+  const hay = curAY();
+  const sum = (k) => list.reduce((a, s) => a + cntAY(s, k), 0);
+  const inYear = (s, y) => activeIn(s, y);
+  const yTot = { all: list.length }; for (const y of AYS) yTot[y] = list.filter((s) => inYear(s, y)).length;
+  if (hay !== "all") { const keep = list.filter((s) => inYear(s, hay)); list.length = 0; list.push(...keep); }
+  const cnt = (r) => all.filter((s) => s.region === r && !s.archived && (curAY() === "all" || activeIn(s, curAY()))).length;
+  shell("home", `
+    <div class="row"><div><h1>Client schools</h1><div class="sub">${all.filter((s) => !s.archived).length} schools across ${REGIONS.filter(cnt).length} regions${S.meta ? ` · data imported ${esc(fmtDate(S.meta.at))}` : ""}</div></div><div class="sp"></div>
+    ${isAdmin() ? `<button class="btn" id="addSchool">+ Add school</button>` : ""}</div>
+    ${(() => { const due = all.filter((s) => !s.archived && renewalOf(s).band === "due"); const lap = all.filter((s) => !s.archived && renewalOf(s).band === "lapsed"); return due.length || lap.length ? `<a class="rbanner" href="#/renewals"><b>${due.length}</b><span><strong>contracts end on 31 March 2027</strong>${lap.length ? ` · ${lap.length} schools have no current contract on file` : ""}</span><em>See renewals</em></a>` : ""; })()}
+    <div style="margin-top:16px">${ayChips(yTot, hay, "data-hay")}</div>
+    <div class="kpis" style="margin-top:6px">
+      <div class="kpi"><b>${list.length}</b><span>${hay === "all" ? "Schools shown" : "Schools active in " + esc(hay)}</span></div>
+      <div class="kpi"><b>${sum("t").toLocaleString("en-IN")}</b><span>${hay === "all" ? "Teachers, all years (each counted once)" : "Teachers in " + esc(hay)}</span></div>
+      <div class="kpi"><b>${sum("s").toLocaleString("en-IN")}</b><span>${hay === "all" ? "Students, all years (each counted once)" : "Students in " + esc(hay)}</span></div>
+      <div class="kpi"><b>${list.filter((s) => s.plan && (s.plan.today || s.plan.next7_15)).length}</b><span>With actions planned this fortnight</span></div>
+    </div>
+    <div class="filters">
+      <div class="chips"><button class="chip ${!F.region ? "on" : ""}" data-r="">All</button>${REGIONS.filter(cnt).map((r) => `<button class="chip ${F.region === r ? "on" : ""}" data-r="${r}">${r}<span class="n">${cnt(r)}</span></button>`).join("")}</div>
+      <select id="fg"><option value="">All groups</option>${groups.map((g) => `<option ${F.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+      <select id="fp"><option value="">Anyone on the EB team</option>${people.map((g) => `<option ${F.person === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+      <input id="fq" placeholder="Filter by name" value="${esc(F.q)}">
+      <label class="sortl">Sort <select id="fs"><option value="name"${sortBy === "name" ? " selected" : ""}>Name</option><option value="renewal"${sortBy === "renewal" ? " selected" : ""}>Contract ending soonest</option><option value="students"${sortBy === "students" ? " selected" : ""}>Most students</option><option value="action"${sortBy === "action" ? " selected" : ""}>Actions planned first</option></select></label>
+      ${isAdmin() ? `<label class="muted" style="font-size:13px"><input type="checkbox" id="fa" ${F.archived ? "checked" : ""}> Show archived</label>` : ""}
+    </div>
+    <div class="grid">${list.map(card).join("") || `<div class="empty">${hay !== "all" ? `No schools active in ${esc(hay)} match these filters.` : "No schools match these filters."}</div>`}</div>
+    ${!S.schools.length ? `<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sub">${isAdmin() ? 'Go to <a href="#/setup/import">Setup → Import</a> and upload <b>clientschools_seed.json</b>.' : "An admin needs to import the school data first."}</p></div>` : ""}`);
+  document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => { F.region = b.dataset.r; home(); }));
+  if ($("#fs")) $("#fs").onchange = (e) => { F.sort = e.target.value; home(); };
+  document.querySelectorAll("[data-hay]").forEach((b) => (b.onclick = () => { setAY(b.dataset.hay); home(); }));
+  $("#fg").onchange = (e) => { F.group = e.target.value; home(); };
+  $("#fp").onchange = (e) => { F.person = e.target.value; home(); };
+  $("#fq").oninput = (e) => { F.q = e.target.value; clearTimeout(home._t); home._t = setTimeout(() => { home(); const i = $("#fq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  if ($("#fa")) $("#fa").onchange = (e) => { F.archived = e.target.checked; home(); };
+  if ($("#addSchool")) $("#addSchool").onclick = () => editSchool(null);
+}
+function cntAY(s, k) { const ay = curAY(); return ay === "all" ? (s.counts || {})[k === "t" ? "teachers" : "students"] || 0 : ((s.ayc || {})[k] || {})[ay] || 0; }
+const RKEY = (r) => ({ "Middle East": "me", Kerala: "ke", Karnataka: "ka", "Tamil Nadu": "tn", Maharashtra: "mh" })[r] || "ot";
+function monogram(s) {
+  const al = (s.aliases || []).find((a) => /^[A-Z][A-Z-]{1,6}$/.test(a) && !/^(EB|SA|UAE)$/.test(a));
+  if (al) return al.replace(/-.*/, "").slice(0, 4);
+  const w = String(s.name || s.short || "").replace(/\(.*?\)/g, "").split(/[,–]| - /)[0].split(/\s+/).filter((x) => x && /^[A-Za-z]/.test(x) && !/^(of|and|sr\.?|sec\.?)$/i.test(x));
+  return (w.map((x) => x[0]).join("").toUpperCase().slice(0, 4)) || "S";
+}
+function miniLadder(s) {
+  const g = ((s.contract || {}).x || {}).grades || s.grades || "";
+  const on = gradeSet(String(g).split(/\(|\n/)[0]);
+  if (!on.size) return "";
+  return `<div class="mini" title="Grades in contract: ${esc(String(g).split(/\(|\n/)[0])}">${LADDER.map((x) => `<i class="${on.has(x) ? "on" : ""}">${x}</i>`).join("")}</div>`;
+}
+function card(s) {
+  const sup = [s.support?.primary, s.support?.secondary].filter(Boolean).join(", ") || (s.plan?.team || []).join(", ");
+  const t = s.plan?.today || s.plan?.next7_15;
+  return `<a class="card sc r-${RKEY(s.region)}" href="#/s/${s._id}">
+    <div class="sctop"><span class="mg">${esc(monogram(s))}</span><div class="row" style="gap:6px;flex:1"><span class="tag ${RTAG[s.region] || ""}">${esc(s.region)}</span>${s.group ? `<span class="tag grey">${esc(s.group)}</span>` : ""}${s.archived ? '<span class="tag warn">Archived</span>' : ""}</div></div>
+    <div class="nm">${esc(s.name)}</div>
+    <div class="meta">${s.grades ? "Grades " + esc(s.grades) : "Grades not recorded"}${s.startYear ? " · since " + esc(s.startYear) : ""}${sup ? "<br>EB team: " + esc(sup) : ""}</div>
+    <div class="nums"><span><b>${cntAY(s, "t").toLocaleString("en-IN")}</b> teachers</span><span><b>${cntAY(s, "s").toLocaleString("en-IN")}</b> students</span><span><b>${(s.docs || []).length + (s.appDocs || []).length}</b> docs</span></div>
+    ${miniLadder(s)}
+    ${(() => { const r = renewalOf(s); return r.band === "due" || r.band === "lapsed" ? `<div class="cend p-${r.band}">${r.band === "due" ? "Contract ends " + esc(fmtDate(r.x.end)) : "No current contract on file"}</div>` : ""; })()}
+    ${t ? `<div class="today"><b>${s.plan.today ? "Today" : "Next 7–15 days"}</b>${esc(t.length > 140 ? t.slice(0, 140) + "…" : t)}</div>` : ""}
+  </a>`;
+}
+
+// ---------- engagement plan board ----------
+function planBoard() {
+  const r = S.route.qs.get("r") || "";
+  const allRows = S.schools.map(view).filter((s) => !s.archived && (!r || s.region === r));
+  const has = (s) => !!(s.plan.today || s.plan.next7_15 || s.plan.next15_30 || s.plan.currentStatus || s.plan.target);
+  const showAll = S.route.qs.get("all") === "1";
+  const rows = showAll ? allRows : allRows.filter(has);
+  const hidden = allRows.length - allRows.filter(has).length;
+  shell("plan", `<div class="row"><div><h1>Engagement plan</h1><div class="sub">From the Clientwise Engagement Metrics sheet, plus changes made here. ${isAdmin() ? "Open a school to edit its plan." : ""}</div></div><div class="sp"></div>
+    <div class="chips"><a class="chip ${!r ? "on" : ""}" href="#/plan">All</a>${REGIONS.map((x) => `<a class="chip ${r === x ? "on" : ""}" href="#/plan?r=${encodeURIComponent(x)}">${x}</a>`).join("")}</div>
+    <button class="btn" id="csv">Download CSV</button></div>
+    ${hidden ? `<div class="note" style="margin-top:14px">${showAll ? `Showing all ${allRows.length} schools.` : `${rows.length} schools have something planned. ${hidden} with nothing planned are hidden.`} <a href="#/plan?${r ? "r=" + encodeURIComponent(r) + "&" : ""}${showAll ? "" : "all=1"}">${showAll ? "Hide empty rows" : "Show all schools"}</a></div>` : ""}
+    <div class="tblwrap" style="margin-top:14px;max-height:none"><table class="tbl board"><thead><tr><th>School</th><th>Today</th><th>Next 7–15 days</th><th>Next 15–30 days</th><th>EB team</th><th>Current status</th><th>Target</th></tr></thead><tbody>
+    ${rows.map((s) => `<tr><td><a href="#/s/${s._id}">${esc(s.short || s.name)}</a><div class="muted" style="font-weight:600;font-size:12px">${esc(s.region)}</div></td><td>${esc(s.plan.today || "")}</td><td>${esc(s.plan.next7_15 || "")}</td><td>${esc(s.plan.next15_30 || "")}</td><td>${esc((s.plan.team || []).join(", "))}</td><td>${esc(s.plan.currentStatus || "")}</td><td>${esc(s.plan.target || "")}</td></tr>`).join("")}
+    </tbody></table></div>`);
+  $("#csv").onclick = () => downloadCSV("engagement-plan.csv", [["School", "Region", "Today", "Next 7-15 days", "Next 15-30 days", "EB team", "Current status", "Target", "Strategy"], ...rows.map((s) => [s.name, s.region, s.plan.today, s.plan.next7_15, s.plan.next15_30, (s.plan.team || []).join(", "), s.plan.currentStatus, s.plan.target, s.plan.strategy])]);
+}
+
+// ---------- contract ----------
+const LADDER = ["KG", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+function gradeSet(txt) {
+  const t = String(txt || "").replace(/\(.*?\)/g, " ").replace(/KG\s*\d/gi, "KG").replace(/\bGr(?:ade)?s?\.?\s*/gi, "").replace(/\bKG\s*(?:to|-|–)\s*(\d)/gi, "KG $1 0-$1");
+  const on = new Set();
+  if (/\bKG\b/i.test(t)) on.add("KG");
+  const re = /(KG|\d{1,2})\s*(?:to|-|–|&)\s*(\d{1,2})/gi; let m, any = false;
+  while ((m = re.exec(t))) { any = true; const a = m[1].toUpperCase() === "KG" ? 0 : +m[1], b = +m[2]; if (m[1].toUpperCase() === "KG") on.add("KG"); for (let g = Math.max(1, a); g <= b && g <= 12; g++) on.add(String(g)); }
+  if (!any) (t.match(/\b\d{1,2}\b/g) || []).forEach((g) => +g >= 1 && +g <= 12 && on.add(String(+g)));
+  return on;
+}
+function ladder(txt, extra) {
+  const on = gradeSet(txt), comp = gradeSet(extra || "");
+  return `<div class="ladder" role="img" aria-label="Grades covered: ${esc(txt || "not recorded")}">${LADDER.map((g) => `<span class="${on.has(g) ? "on" : comp.has(g) ? "comp" : ""}"><b>${g}</b></span>`).join("")}</div>`;
+}
+function contractOf(s) { return s.contract || null; }
+function contractCard(raw, s, full) {
+  const c = contractOf(s); const x = (c && c.x) || {};
+  const files = (c && c.files) || [];
+  const grades = x.grades || "";
+  const fallback = !grades && s.grades ? s.grades : "";
+  const comp = /complimentary|complementary/i.test(grades + " " + (x.brief || "")) ? (grades + "\n" + (x.brief || "")).split(/\(|\n|\//).slice(1).filter((p) => /complimentary|complementary/i.test(p)).join(" ").replace(/\bcommerce\b/gi, "") : "";
+  const main = grades.split(/\(|\n/)[0];
+  const subj = Object.entries(x.subjects || {});
+  const docUrl = x.id ? `https://drive.google.com/open?id=${x.id}` : "";
+  const head = `<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:220px"><h2 style="margin:0">Contract</h2>
+      <div class="sub" style="font-size:13px;margin-top:2px">${x.doc ? (docUrl ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener">${esc(x.doc)} ↗</a>` : esc(x.doc)) : "No contract document found in Drive for this school."}</div></div>
+      ${!full ? `<a class="btn sm" href="#/s/${raw._id}/contract">Full extract</a>` : ""}</div>`;
+  if (!c && !fallback) return `<div class="card contract">${head}</div>`;
+  const rr = renewalOf(s);
+  const facts = [["Grades covered", main || fallback], ["Contract ends", x.end ? `${fmtDate(x.end)} (${leftText(rr)})${/estimated/.test(x.endBasis || "") ? " · estimated" : ""}` : ""], ["Master agreement to", x.masterEnd ? fmtDate(x.masterEnd) : ""], ["Contract period", x.period], ["Signed / dated", x.date ? fmtDate(x.date) : ""], ["Students", x.students], ["Reference", x.ref]].filter((f) => f[1]);
+  return `<div class="card contract">${head}
+    <div class="ladwrap">${ladder(main || fallback, comp)}<div class="ladkey"><span><i class="k on"></i>In contract</span>${comp ? '<span><i class="k comp"></i>Complimentary</span>' : ""}</div></div>
+    ${facts.length ? `<div class="fgrid">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
+    ${subj.length ? `<h3 class="cth">Subjects covered</h3><div class="bands">${subj.map(([band, list]) => `<div class="band"><div class="bl">${esc(band)}</div><div class="chips">${String(list).split(/,(?![^()]*\))|;/).map((t) => t.trim()).filter(Boolean).map((t) => `<span class="subj">${esc(t)}</span>`).join("")}</div></div>`).join("")}</div>` : ""}
+    ${full && (x.services || []).length ? `<h3 class="cth">Services in the contract</h3><ul class="svc">${x.services.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${full && (x.custom || []).length ? `<h3 class="cth">Content customisation (private publications)</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>Grade</th><th>Book</th><th>EB status</th></tr></thead><tbody>${x.custom.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${/available/i.test(r[2]) ? `<span class="st ok">${esc(r[2])}</span>` : `<span class="st warn">${esc(r[2])}</span>`}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${x.notes && full ? `<p class="muted" style="font-size:13px;margin:12px 0 0">${esc(x.notes)}</p>` : ""}
+    <p class="src-note">${x.src === "read" ? "Extracted from the contract document in Drive. Fees and payment terms are left out here — open the contract for them." : x.doc ? `Grades from the ${esc(x.gsrc || "contract title")}; the subject list is EduBrisk's standard contract annexure for those grades. Open the contract to confirm the exact scope.` : fallback ? "No contract file found — grades shown are from the tracking sheet." : ""}</p>
+    ${full && files.length ? `<h3 class="cth">All contract files in Drive <span class="muted" style="font-weight:400">· ${files.length}</span></h3><div class="docs">${files.map((f) => `<div class="doc"><span class="ic ${esc(f.k || "Doc")}">${esc((KSHORT[f.k] || "DOC").slice(0, 3))}</span><div class="tt"><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a><small>${esc(f.kind)}${f.signed ? " · signed" : ""}${f.m ? " · updated " + esc(fmtDate(f.m)) : ""}</small></div></div>`).join("")}</div>` : ""}
+  </div>`;
+}
+async function tabContract(raw, s) {
+  $("#tab").innerHTML = `<div class="cols"><div class="stack">${contractCard(raw, s, true)}</div><div class="stack">${usersCard(raw, s)}${planHTML(s)}</div></div>`;
+  if ($("#editPlan")) $("#editPlan").onclick = () => editPlan(raw);
+}
+
+// ---------- academic year ----------
+const AYS = ["2026-27", "2025-26", "2024-25", "2023-24", "2022-23", "2021-22", "2020-21"];
+function curAY() { try { return sessionStorage.getItem("eb_ay") || "2026-27"; } catch (e) { return "2026-27"; } }
+function setAY(v) { try { sessionStorage.setItem("eb_ay", v); } catch (e) {} }
+const inAY = (x, ay) => ay === "all" || (x.ays || ["2026-27"]).includes(ay);
+const ayLabel = (ay) => (ay === "all" ? "All years" : "AY " + ay);
+function ayChips(counts, ay, attr = "data-ay") {
+  const yrs = AYS.filter((y) => counts[y]);
+  return `<div class="chips aysel" style="margin-bottom:10px"><span class="muted" style="font-size:12.5px;margin-right:4px">Academic year</span>${yrs.map((y) => `<button class="chip ${ay === y ? "on" : ""}" ${attr}="${y}">${y}<span class="n">${counts[y].toLocaleString("en-IN")}</span></button>`).join("")}<button class="chip ${ay === "all" ? "on" : ""}" ${attr}="all">All years<span class="n">${(counts.all || 0).toLocaleString("en-IN")}</span></button></div>`;
+}
+function ayCounts(list, key) {
+  const c = { all: list.length };
+  for (const x of list) for (const y of key(x)) c[y] = (c[y] || 0) + 1;
+  return c;
+}
+
+// ---------- school page ----------
+const TABS = [["overview", "Overview"], ["contract", "Contract"], ["engagements", "Engagements"], ["contacts", "Contacts", "contacts"], ["teachers", "Teachers", "teachers"], ["students", "Students", "students"], ["syllabus", "Syllabus & books"], ["documents", "Documents", "documents"]];
+async function schoolPage(id, tab) {
+  const raw = S.byId[id];
+  if (!raw) { shell("home", `<div class="card"><h2>School not found</h2><a href="#/">Back to all schools</a></div>`); return; }
+  const s = view(raw);
+  const tabs = TABS.filter((t) => !t[2] || can(t[2]));
+  if (!tabs.find((t) => t[0] === tab)) tab = "overview";
+  const n = { teachers: s.counts?.teachers || 0, students: s.counts?.students || 0, documents: (s.docs || []).length + (s.appDocs || []).length };
+  const sup = s.support || {};
+  const heroAY = curAY() === "all" ? "2026-27" : curAY();
+  shell("home", `<a class="back" href="#/">← All schools</a>
+    <div class="hero r-${RKEY(s.region)}"><div class="wm" aria-hidden="true">${esc(monogram(s))}</div><div style="flex:1;min-width:260px">
+      <div class="row" style="gap:6px"><span class="tag">${esc(s.region)}${s.state && s.state !== s.region ? " · " + esc(s.state) : ""}</span>${s.group ? `<span class="tag">${esc(s.group)}</span>` : ""}${s.archived ? '<span class="tag">Archived</span>' : ""}${(s.ebSchoolIds || []).length ? `<span class="tag">EB school ID ${esc(s.ebSchoolIds.join(", "))}</span>` : ""}</div>
+      <h1 style="margin-top:8px">${esc(s.name)}</h1>
+      ${(() => { const r = renewalOf(s); return r.end ? `<a class="endchip p-${r.band}" href="#/s/${id}/contract">Contract ends ${esc(fmtDate(r.x.end))} · ${esc(leftText(r))}${r.master && r.master > r.end ? ` · master agreement to ${r.master.getFullYear()}` : ""}</a>` : `<span class="endchip p-none">No contract file in Drive</span>`; })()}
+      <div class="facts">
+        <div><b>${esc(((s.contract || {}).x || {}).grades ? String(s.contract.x.grades).split(/\(|\n/)[0] : s.grades || "—")}</b>Grades in contract</div>
+        <div><b>${esc(s.startYear || "—")}</b>With EduBrisk since</div>
+        <div><b>${(((s.ayc || {}).t || {})[heroAY] || 0).toLocaleString("en-IN")}</b>Teachers ${esc(heroAY)}</div>
+        <div><b>${(((s.ayc || {}).s || {})[heroAY] || 0).toLocaleString("en-IN")}</b>Students ${esc(heroAY)}</div>
+        <div><b>${esc([sup.primary, sup.secondary, sup.third].filter(Boolean).join(", ") || (s.plan.team || []).join(", ") || "—")}</b>EB support team</div>
+      </div></div>
+      ${isAdmin() ? `<div class="row"><button class="btn sm" id="editS">Edit details</button></div>` : ""}
+    </div>
+    <nav class="tabs">${tabs.map(([k, l]) => `<a href="#/s/${id}/${k}" class="${k === tab ? "on" : ""}">${l}${n[k] ? `<span class="n">${n[k].toLocaleString("en-IN")}</span>` : ""}</a>`).join("")}</nav>
+    <div id="tab"><div class="empty"><div class="spinner" style="margin:auto"></div></div></div>`);
+  if ($("#editS")) $("#editS").onclick = () => editSchool(raw);
+  const T = { overview: tabOverview, contract: tabContract, engagements: tabEngagements, contacts: tabContacts, teachers: tabPeople, students: tabPeople, syllabus: tabSyllabus, documents: tabDocuments }[tab];
+  try { await T(raw, s, tab); } catch (e) { console.error(e); $("#tab").innerHTML = `<div class="card"><b>Could not load this tab.</b><div class="sub">${esc(e.message)}</div></div>`; }
+}
+function sectionHTML(sec, open = true) {
+  const bars = /by grade|by role/i.test(sec.title) && sec.fields.every((f) => /^\d+$/.test(String(f[1]).trim()));
+  if (bars && sec.fields.every((f) => !+f[1])) return "";
+  let body;
+  if (bars) {
+    const max = Math.max(...sec.fields.map((f) => +f[1]), 1);
+    body = `<div class="bars">${sec.fields.map((f) => `<div class="bar"><span>${esc(f[0])}</span><i style="width:${Math.max(2, (100 * +f[1]) / max)}%"></i><span class="mono">${(+f[1]).toLocaleString("en-IN")}</span></div>`).join("")}</div>`;
+  } else {
+    body = `<dl class="kv">${sec.fields.map((f) => `<div class="fact"><dt>${esc(f[0])}</dt><dd>${f[2] ? `<a href="${esc(f[2])}" target="_blank" rel="noopener">${esc(f[1] === "Open" ? "Open link" : f[1])} ↗</a>` : linkify(f[1])}</dd></div>`).join("")}</dl>`;
+  }
+  return `<details class="sec card" ${open ? "open" : ""}><summary>${esc(sec.title)} <span class="src">· ${esc(sec.source)}${sec.rowName ? " · row “" + esc(sec.rowName.slice(0, 50)) + "”" : ""}</span></summary><div style="margin-top:10px">${body}</div></details>`;
+}
+function planHTML(s) {
+  const p = s.plan || {};
+  const box = (k, l) => `<div class="p ${p[k] ? "" : "nil"}"><b>${l}</b><div>${esc(p[k] || "Nothing planned")}</div></div>`;
+  const kv = [["Target", p.target], ["Strategy & implementation plan", p.strategy], ["Contract brief", p.contractBrief], ["Current status", p.currentStatus], ["Completed engagements", p.completed], ["Subscriptions 2026–27", p.subsTeachers || p.subsStudents ? `${p.subsTeachers || "—"} teachers · ${p.subsStudents || "—"} students` : ""], ["3 months", p.threeMonths], ["Zone / group", [p.zone, p.group].filter((x) => x && x !== "Nil").join(" / ")]].filter((x) => x[1]);
+  return `<div class="card"><div class="row"><h2 style="margin:0">Engagement plan</h2><div class="sp"></div>${s.planOver?.at ? `<span class="muted" style="font-size:12px">Edited ${esc(fmtDate(s.planOver.at))} by ${esc(s.planOver.byName || "")}</span>` : ""}${isAdmin() ? `<button class="btn sm" id="editPlan">Edit plan</button>` : ""}</div>
+    <div class="plan" style="margin-top:12px">${box("today", "Today")}${box("next7_15", "Next 7–15 days")}${box("next15_30", "Next 15–30 days")}</div>
+    ${kv.length ? `<dl class="kv" style="margin-top:14px">${kv.map(([a, b]) => `<div class="fact"><dt>${esc(a)}</dt><dd>${linkify(b)}</dd></div>`).join("")}</dl>` : ""}
+    ${(p.team || []).length ? `<p class="muted" style="margin:10px 0 0;font-size:13px">Engagement team: ${esc(p.team.join(", "))}</p>` : ""}</div>`;
+}
+async function tabOverview(raw, s) {
+  const secs = (s.sections || []).filter((x) => x.cat === "overview" || x.cat === "users");
+  const facts = [["Grades", s.grades], ["New account creation grades", s.newAccountGrades], ["Category", s.category], ["Curriculum", s.curriculum], ["Contract status", s.contractStatus], ["Retention AY 2026–27", s.retention], ["Primary support", s.support?.primary], ["Secondary support", s.support?.secondary], ["Third support", s.support?.third], ["Also known as", (s.aliases || []).filter((a) => a !== s.name).join(" · ")], ["Notes", s.notes]].filter((x) => x[1]);
+  const recent = (await getLogs(raw._id)).slice(0, 3);
+  const dv = await getDrive(raw._id);
+  const ev = await getEng(raw._id);
+  if (ev && (ev.sessions || []).length) {
+    const byY = {}; ev.sessions.filter((x) => x.done).forEach((x) => { const y = x.ay || "2026-27"; const c = (byY[y] = byY[y] || {}); c[x.prog] = (c[x.prog] || 0) + 1; });
+    for (const y of AYS.filter((y) => byY[y])) facts.push([`Sessions conducted ${y}`, { html: Object.entries(byY[y]).map(([k, v]) => `${v} ${esc(k)}`).join(" · ") + ` · <a href="#/s/${raw._id}/engagements" data-goay="${y}">Details</a>` }]);
+  }
+  for (const [k, lab] of [["t", "Teachers"], ["s", "Students"]]) { const yc = (s.ayc || {})[k]; if (yc && Object.keys(yc).length) facts.push([`${lab} by year`, { html: AYS.filter((y) => yc[y]).map((y) => `<a href="#/s/${raw._id}/${k === "t" ? "teachers" : "students"}" data-goay="${y}">${y}: ${(+yc[y]).toLocaleString("en-IN")}</a>`).join(" · ") }]); }
+  if (ev && ((ev.sitrep || {}).planner || []).length) facts.push(["SITREP", { html: `${ev.sitrep.planner.length} actions · <a href="#/s/${raw._id}/engagements">Open</a>` }]);
+  if (dv && (dv.roots || []).length) facts.push(["Drive folder", { html: dv.roots.map((r, i) => `<a href="${folderUrl(r)}" target="_blank" rel="noopener">Open school folder${dv.roots.length > 1 ? " " + (i + 1) : ""} ↗</a>`).join(" · ") + ` · <a href="#/s/${raw._id}/syllabus">Syllabus plans</a>` }]);
+  $("#tab").innerHTML = `<div class="cols"><div class="stack">${contractCard(raw, s, false)}${planHTML(s)}
+      ${secs.filter((x) => x.cat === "overview").map((x) => sectionHTML(x)).join("") || ""}</div>
+    <div class="stack">${usersCard(raw, s)}<div class="card"><h2>At a glance</h2><dl class="kv">${facts.map(([a, b]) => `<div class="fact"><dt>${esc(a)}</dt><dd>${b && b.html ? b.html : linkify(b)}</dd></div>`).join("")}</dl></div>
+      <div class="card"><div class="row"><h2 style="margin:0">Latest engagements</h2><div class="sp"></div><a href="#/s/${raw._id}/engagements">All →</a></div>
+        <div class="log" style="margin-top:10px">${recent.map(logItem).join("") || `<div class="muted">Nothing logged in the app yet.</div>`}</div></div>
+      ${secs.filter((x) => x.cat === "users").map((x) => sectionHTML(x)).join("")}</div></div>`;
+  if ($("#editPlan")) $("#editPlan").onclick = () => editPlan(raw);
+  document.querySelectorAll("[data-goay]").forEach((a) => a.addEventListener("click", () => setAY(a.dataset.goay)));
+}
+function usersCard(raw, s) {
+  const ay = curAY() === "all" ? "2026-27" : curAY();
+  const t = ((s.ayc || {}).t || {})[ay] || 0, st = ((s.ayc || {}).s || {})[ay] || 0;
+  const gc = ((s.gc || {})[ay]) || {};
+  const gs = Object.keys(gc).sort((a, b) => (parseInt(a) || 99) - (parseInt(b) || 99) || a.localeCompare(b));
+  if (!t && !st) return "";
+  const max = Math.max(1, ...gs.map((g) => gc[g]));
+  return `<div class="card"><div class="row"><h2 style="margin:0">Users in ${esc(ay)}</h2><div class="sp"></div><span class="muted" style="font-size:12.5px">From this year's login sheets</span></div>
+    <div class="users" style="margin-top:12px"><a href="#/s/${raw._id}/teachers" style="color:inherit"><div><b>${t.toLocaleString("en-IN")}</b><span>Teachers</span></div></a><a href="#/s/${raw._id}/students" style="color:inherit"><div><b>${st.toLocaleString("en-IN")}</b><span>Students</span></div></a></div>
+    ${gs.length ? `<div class="bars">${gs.map((g) => `<div class="bar"><span>Grade ${esc(g)}</span><i style="width:${Math.max(2, (100 * gc[g]) / max)}%"></i><span>${gc[g].toLocaleString("en-IN")}</span></div>`).join("")}</div>` : ""}</div>`;
+}
+async function getLogs(id, force) {
+  if (!S.logs[id] || force) S.logs[id] = (await S.be.list("log", "school", "==", id)).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.at || 0) - (a.at || 0));
+  return S.logs[id];
+}
+function logItem(l) {
+  return `<div class="lg"><div class="d">${esc(fmtDate(l.date))}<small>${esc(l.type || "")}</small></div><div><div class="t">${esc(l.title || "")}</div>${l.notes ? `<div class="n">${linkify(l.notes)}</div>` : ""}${l.link ? `<div><a href="${esc(l.link)}" target="_blank" rel="noopener">Link ↗</a></div>` : ""}<div class="muted" style="font-size:12px;margin-top:3px">${esc(l.byName || l.by || "")}${l.people ? " · with " + esc(l.people) : ""}</div></div>
+    ${isAdmin() ? `<div><button class="btn sm" data-edlog="${l._id}">Edit</button></div>` : "<div></div>"}</div>`;
+}
+async function tabEngagements(raw, s) {
+  const logs = await getLogs(raw._id);
+  const cur = (s.sections || []).filter((x) => x.cat === "engagement");
+  const hist = (s.sections || []).filter((x) => x.cat === "history");
+  const d = await getDrive(raw._id);
+  const en = await getEng(raw._id);
+  const recent = d ? (d.eng || []).map((id) => d._ix.by[id]).filter(Boolean).filter((n) => n.k !== "Image" && n.k !== "Video").slice(0, 25) : [];
+  const driveEng = d ? `<div class="card"><h2>From Drive — STEP, SCOrE, PALM, Sitrep & minutes</h2>${driveNote(d)}
+      ${dTree(d, d.engF, 0) || '<div class="muted">No STEP / SCOrE / PALM / Sitrep folders found for this school.</div>'}
+      ${recent.length ? `<h3 style="margin:16px 0 8px">Latest planning & engagement documents</h3>${recent.map((n) => dFile(n, true, d._ix)).join("")}` : ""}</div>` : "";
+  $("#tab").innerHTML = `${sessionsCard(en)}<div style="height:16px"></div>${sitrepCard(en, s)}${en && ((en.sitrep || {}).planner || []).length ? '<div style="height:16px"></div>' : ""}<div class="cols"><div class="stack"><div class="card"><div class="row"><h2 style="margin:0">Engagement log</h2><div class="sp"></div>${isAdmin() ? `<button class="btn pri sm" id="addLog">+ Log an engagement</button>` : ""}</div>
+      <p class="sub" style="margin:4px 0 12px">Meetings, trainings, visits and calls recorded in this app.</p>
+      <div class="log">${logs.map(logItem).join("") || `<div class="empty">No engagements logged yet.${isAdmin() ? " Use “Log an engagement” after each meeting or training." : ""}</div>`}</div></div>
+      ${planHTML(s)}</div>
+    <div class="stack">${driveEng}${cur.map((x) => sectionHTML(x)).join("") || `<div class="card muted">No other engagement rows in the tracking sheets for this school.</div>`}
+      ${hist.length ? `<h3 style="margin:6px 0 -6px">Earlier years</h3>${hist.map((x) => sectionHTML(x, false)).join("")}` : ""}</div></div>`;
+  if ($("#addLog")) $("#addLog").onclick = () => editLog(raw, null);
+  if ($("#editPlan")) $("#editPlan").onclick = () => editPlan(raw);
+  document.querySelectorAll("[data-edlog]").forEach((b) => (b.onclick = () => editLog(raw, logs.find((l) => l._id === b.dataset.edlog))));
+  if (d) wireDrive(d);
+  if (en) wireSessions(en);
+}
+async function getContacts(id) {
+  if (!S.contacts[id]) S.contacts[id] = (await S.be.get(`contacts/${id}`)) || { list: [], app: [] };
+  return S.contacts[id];
+}
+async function tabContacts(raw, s) {
+  const c = await getContacts(raw._id);
+  const rows = [...(c.app || []).map((x, i) => ({ ...x, _app: i })), ...(c.list || [])];
+  const ph = can("phones");
+  $("#tab").innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">Key contacts</h2><div class="sp"></div>${isAdmin() ? `<button class="btn pri sm" id="addC">+ Add contact</button>` : ""}</div>
+    <p class="sub" style="margin:4px 0 12px">Principal, coordinators and other points of contact. Contacts added here are kept when the sheet data is re-imported.</p>
+    ${rows.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Email</th>${ph ? "<th>Phone</th>" : ""}<th>Notes</th><th>Source</th>${isAdmin() ? "<th></th>" : ""}</tr></thead><tbody>
+    ${rows.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.role || "")}</td><td>${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ""}${x.email2 ? `<br><span class="muted">${esc(x.email2)}</span>` : ""}</td>${ph ? `<td class="mono">${esc(x.phone || "")}</td>` : ""}<td>${linkify(x.notes || "")}</td><td class="muted">${esc(x._app !== undefined ? "Added in app" : x.source || "")}</td>${isAdmin() ? `<td>${x._app !== undefined ? `<button class="btn sm" data-ec="${x._app}">Edit</button>` : ""}</td>` : ""}</tr>`).join("")}
+    </tbody></table></div>` : `<div class="empty">No contacts recorded for this school yet.${isAdmin() ? " Add the principal and coordinators with “Add contact”." : ""}</div>`}</div>`;
+  if ($("#addC")) $("#addC").onclick = () => editContact(raw, null);
+  document.querySelectorAll("[data-ec]").forEach((b) => (b.onclick = () => editContact(raw, +b.dataset.ec)));
+}
+async function getPeople(id, kind) {
+  const key = kind === "t" ? "teachers" : "students";
+  const p = (S.people[id] = S.people[id] || {});
+  if (!p["_" + key]) {
+    const n = (S.byId[id].chunks || {})[kind] || 0; const out = [];
+    for (let i = 0; i < n; i++) { const d = await S.be.get(`people/${id}__${kind}__${i}`); if (d) out.push(...(d.list || [])); }
+    p[key] = out; p["_" + key] = 1;
+  }
+  return p[key];
+}
+async function tabPeople(raw, s, tab) {
+  const kind = tab === "teachers" ? "t" : "s";
+  const all = await getPeople(raw._id, kind);
+  const yc = ayCounts(all, (x) => x.ays || ["2026-27"]);
+  let ay = curAY(); if (ay !== "all" && !yc[ay]) ay = AYS.find((y) => yc[y]) || "all";
+  const gyOf = (x) => { if (ay === "all" || kind !== "s" || !x.gy || !x.gy[ay]) return [x.g, x.sec]; const m = String(x.gy[ay]).match(/^(\S+)\s*(.*)$/) || []; return [m[1] || "", m[2] || ""]; };
+  const list = all.filter((x) => inAY(x, ay)).map((x) => { const [g, sec] = gyOf(x); return { ...x, g, sec }; });
+  const st = { q: S.route.qs.get("q") || "", g: "", sec: "" };
+  const masked = !!(S.be.preview && kind === "s");
+  const cr = canCreds() && !S.be.preview ? await getCreds(raw._id, kind) : null;
+  const hasCr = !!(cr && Object.keys(cr).length);
+  st.showPw = false;
+  const hasE = list.some((x) => x.e), hasId = list.some((x) => x.id);
+  const grades = kind === "s" ? [...new Set(list.map((x) => x.g).filter(Boolean))].sort((a, b) => (parseInt(a) || 99) - (parseInt(b) || 99) || a.localeCompare(b)) : [];
+  const ph = can("phones") && kind === "t";
+  const draw = () => {
+    const f = list.filter((x) => (!st.g || x.g === st.g) && (!st.sec || x.sec === st.sec) && (!st.q || `${x.n} ${x.e} ${x.m || ""}`.toLowerCase().includes(st.q.toLowerCase())));
+    const secs = st.g ? [...new Set(list.filter((x) => x.g === st.g).map((x) => x.sec).filter(Boolean))].sort() : [];
+    $("#ptbl").innerHTML = `<div class="row" style="margin-bottom:10px"><b>${f.length.toLocaleString("en-IN")}</b><span class="muted">of ${list.length.toLocaleString("en-IN")} shown</span>
+      ${secs.length ? `<div class="chips" style="margin-left:8px"><button class="chip ${!st.sec ? "on" : ""}" data-sec="">All sections</button>${secs.map((x) => `<button class="chip ${st.sec === x ? "on" : ""}" data-sec="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}</div>
+      <div class="tblwrap"><table class="tbl people"><thead><tr><th>#</th><th>Name</th>${kind === "s" ? "<th>Grade</th><th>Section</th>" : "<th>Title / grades</th>"}${hasE ? "<th>Email (EduBrisk login)</th>" : ""}${ph ? "<th>Mobile</th>" : ""}${hasId ? `<th>${kind === "s" ? "Adm. no." : "EB user ID"}</th>` : ""}${hasCr ? `<th>${kind === "s" ? "Username / password" : "Password"} <button class="btn xs" id="pwt" type="button">${st.showPw ? "Hide" : "Show"}</button></th>` : ""}<th>Years on EduBrisk</th><th>Source</th></tr></thead><tbody>
+      ${f.slice(0, 1500).map((x, i) => `<tr><td class="muted mono">${i + 1}</td><td>${masked ? `<span class="masked">${esc(x.n)}</span>` : `<b>${esc(x.n)}</b>`}</td>${kind === "s" ? `<td>${esc(x.g || "")}</td><td>${esc(x.sec || "")}</td>` : `<td>${esc([x.ti, x.g].filter(Boolean).join(" · "))}</td>`}${hasE ? `<td>${esc(x.e || "")}</td>` : ""}${ph ? `<td class="mono">${esc(x.m || "")}</td>` : ""}${hasId ? `<td class="mono">${esc(x.id || "")}</td>` : ""}${hasCr ? `<td class="mono pwc">${(() => { const c = cr[credKey(x)]; if (!c) return '<span class="muted">—</span>'; const un = c.un ? `<span class="un">${esc(c.un)}</span> ` : ""; return un + (st.showPw ? `<code>${esc(c.pw || "—")}</code>${c.ay ? `<small class="muted"> ${esc(c.ay)}</small>` : ""}` : `<span class="dots">${c.pw ? "••••••" : "—"}</span>`); })()}</td>` : ""}<td><span class="yrs">${(x.ays || ["2026-27"]).slice().reverse().map((y) => `<i class="${y === ay ? "cur" : ""}">${esc(y)}</i>`).join("")}</span></td><td class="muted">${esc((x.src || "").split("+").map((k) => ({ EB: "EB sheet", Drive: kind === "t" ? "Drive teacher sheet" : "Drive student sheet", Zoho: "Zoho CRM" })[k] || k).join(" + "))}</td></tr>`).join("")}
+      </tbody></table>${f.length > 1500 ? `<div class="empty">Showing the first 1,500 — narrow with grade or search.</div>` : ""}</div>`;
+    document.querySelectorAll("[data-sec]").forEach((b) => (b.onclick = () => { st.sec = b.dataset.sec; draw(); }));
+    if ($("#pwt")) $("#pwt").onclick = () => { st.showPw = !st.showPw; draw(); };
+  };
+  const d = await getDrive(raw._id);
+  const pf = d ? (d[kind === "t" ? "tea" : "stu"] || []).map((id) => d._ix.by[id]).filter((n) => n && n.k === "Folder" && !(d[kind === "t" ? "tea" : "stu"] || []).includes(n.p)) : [];
+  const driveP = pf.length ? `<div class="note" style="margin-bottom:12px"><b>${kind === "t" ? "Teacher" : "Student"} user details in Drive (${kind === "t" ? "C12" : "C11"}):</b> ${pf.map((n) => `<a href="${esc(dUrl(n))}" target="_blank" rel="noopener">${esc(dPath(d._ix, n).split(" / ").slice(-1)[0] ? dPath(d._ix, n).split(" / ").slice(-1)[0] + " / " : "")}${esc(n.t)} ↗</a>`).join(" · ")}. The 2026-27 ${kind === "t" ? "teacher" : "student login"} sheets in these folders are included in the list below (no passwords).</div>` : "";
+  const byGrade = kind === "s" ? grades.map((g) => [g, list.filter((x) => x.g === g).length]) : [];
+  $("#tab").innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${kind === "t" ? "Teachers" : "Students"}</h2><div class="sp"></div>
+      <input class="inp" id="pq" placeholder="Search name, email${ph ? ", mobile" : ""}" value="${esc(st.q)}" style="width:260px">
+      <button class="btn sm" id="pcsv">Download CSV</button></div>
+    <p class="sub" style="margin:4px 0 12px">${kind === "t" ? "From every year's Drive teacher sheets (“Teacher Account Creation”, “EB Login Details”, “Teachers Details”, AY 2020-21 onwards), the “EB School – Teachers” tab and Zoho CRM Teachers contacts" : "From every year's “Students EB Login Details” / “Students Account Creation” / “Students Details” sheets in Drive (admission no., class, section, EduBrisk username), the “EB School – Students” tab and Zoho CRM Parents/Students contacts"}, matched by email (or admission no.) across years. Pick a year to see who was on the platform that year; grade and section shown are for that year. Passwords, phone numbers of students, parents' details and dates of birth are never stored here.</p>${canCreds() && S.be.preview ? `<div class="note" style="margin-bottom:12px"><b>Login credentials:</b> in the deployed app, Arwa and Alvin see a ${kind === "s" ? "Username / password" : "Password"} column here (hidden until you press Show). They are not loaded into this preview.</div>` : ""}${masked ? `<div class="note pv-note" style="margin-bottom:12px"><b>Student names are hidden in this preview.</b> This page is a hosted demo, so names, emails and admission numbers of students are replaced with “Student 0001”, “Student 0002”… Counts, grades, sections and years are real. The deployed app (signed in with your EduBrisk Google account) shows the full list.</div>` : ""}${driveP}
+    ${ayChips(yc, ay)}
+    ${kind === "s" && grades.length ? `<div class="chips" style="margin-bottom:12px"><button class="chip on" data-g="">All grades</button>${byGrade.map(([g, c]) => `<button class="chip" data-g="${esc(g)}">Gr ${esc(g)}<span class="n">${c}</span></button>`).join("")}</div>` : ""}
+    <div id="ptbl"></div></div>`;
+  $("#pq").oninput = (e) => { st.q = e.target.value; draw(); };
+  document.querySelectorAll("[data-ay]").forEach((b) => (b.onclick = () => { setAY(b.dataset.ay); tabPeople(raw, s, tab); }));
+  document.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => { st.g = b.dataset.g; st.sec = ""; document.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+  $("#pcsv").onclick = () => hasCr && st.showPw ? downloadCSV(`${raw._id}-${tab}-${ay}-with-logins.csv`, [["Name", ...(kind === "s" ? ["Grade", "Section"] : ["Title / grades"]), "Email", "Adm. no. / EB ID", "Username", "Password"], ...list.map((x) => { const c = cr[credKey(x)] || {}; return [x.n, ...(kind === "s" ? [x.g, x.sec] : [[x.ti, x.g].filter(Boolean).join(" ")]), x.e, x.id, c.un || "", c.pw || ""]; })]) : downloadCSV(`${raw._id}-${tab}-${ay}.csv`, kind === "s" ? [["Name", "Grade", "Section", "Email", "Adm. no.", "Years", "Source"], ...list.map((x) => [x.n, x.g, x.sec, x.e, x.id, (x.ays || []).join(" "), x.src])] : [["Name", "Title / grades", "Email", ...(ph ? ["Mobile"] : []), "EB user ID", "Years", "Source"], ...list.map((x) => [x.n, [x.ti, x.g].filter(Boolean).join(" "), x.e, ...(ph ? [x.m] : []), x.id, (x.ays || []).join(" "), x.src])]);
+  draw();
+}
+function docsHTML(docs, raw) {
+  return `<div class="docs">${docs.map((d) => `<div class="doc"><span class="ic ${esc(d.kind || "Link")}">${esc((d.kind || "Link").slice(0, 4).toUpperCase())}</span><div class="tt"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a><small>${esc(d.cat)}${d.modified ? " · updated " + esc(fmtDate(d.modified)) : ""}${d._app !== undefined ? " · added in app" + (d.byName ? " by " + esc(d.byName) : "") : ""}</small></div>${isAdmin() && d._app !== undefined ? `<button class="btn sm" data-ed="${d._app}">Edit</button>` : ""}</div>`).join("")}</div>`;
+}
+function allDocs(s) { return [...(s.appDocs || []).map((d, i) => ({ ...d, _app: i })), ...(s.docs || [])]; }
+async function tabSyllabus(raw, s) {
+  const docs = allDocs(s).filter((d) => d.cat === "Syllabus plans" || d.cat === "Books & textbooks");
+  const secs = (s.sections || []).filter((x) => x.cat === "books");
+  const d = await getDrive(raw._id);
+  const e1 = d ? d.items.filter((n) => n.k === "Folder" && /^E1\b|content enrichment/i.test(n.t) && !d._ix.by[n.p]) : [];
+  const saved = (cat) => docs.some((x) => x.cat === cat) || isAdmin() ? `<div class="card"><div class="row"><h2 style="margin:0">${cat === "Syllabus plans" ? "Saved syllabus links" : "Saved book links"}</h2><div class="sp"></div>${isAdmin() ? `<button class="btn sm" data-add="${cat}">+ Add link</button>` : ""}</div><div style="margin-top:10px">${docsHTML(docs.filter((x) => x.cat === cat)) || ""}${docs.some((x) => x.cat === cat) ? "" : '<div class="muted">Links added here, or found by the sheet import, show up here.</div>'}</div></div>` : "";
+  $("#tab").innerHTML = `<div class="cols"><div class="stack">
+      <div class="card"><div class="row"><h2 style="margin:0">Syllabus plans & break-ups</h2><div class="sp"></div>${e1.map((n) => `<a class="btn sm" href="${esc(dUrl(n))}" target="_blank" rel="noopener">E1 Content folder ↗</a>`).join("")}</div>
+        ${d ? driveNote(d) + (dTree(d, d.sylF, 2) || '<div class="muted">No syllabus-plan folder found in this school\'s Drive folder. Use ↻ Live on the Documents tab to check the latest.</div>') : noDrive()}</div>
+      <div class="card"><h2>Books & textbooks</h2>${d ? dTree(d, d.bookF, 1) || '<div class="muted">No textbook list or textbook PDF folder found in Drive for this school.</div>' : ""}</div>
+      ${saved("Syllabus plans")}${saved("Books & textbooks")}</div>
+    <div class="stack">${secs.map((x) => sectionHTML(x)).join("") || '<div class="card muted">No package or book allocation rows in the tracking sheet for this school.</div>'}</div></div>`;
+  wireDocButtons(raw); if (d) wireDrive(d);
+}
+async function tabDocuments(raw, s) {
+  const docs = allDocs(s);
+  const cats = DOC_CATS.filter((c) => docs.some((d) => d.cat === c));
+  const secs = (s.sections || []).filter((x) => x.cat === "documents");
+  const d = await getDrive(raw._id);
+  const tops = d ? d.items.filter((n) => !d._ix.by[n.p]).map((n) => n.id) : [];
+  const topFiles = d ? tops.map((id) => d._ix.by[id]).filter((n) => n.k !== "Folder") : [];
+  $("#tab").innerHTML = `<div class="cols"><div class="stack">
+      <div class="card"><div class="row"><h2 style="margin:0">Drive folder</h2><div class="sp"></div>${(d?.roots || []).map((r, i) => `<a class="btn sm" href="${folderUrl(r)}" target="_blank" rel="noopener">Open school folder${d.roots.length > 1 ? " " + (i + 1) : ""} ↗</a>`).join("")}</div>
+        ${d ? driveNote(d) + `<input class="inp" id="dq" placeholder="Search file and folder names in this school's Drive…" style="width:100%;margin-bottom:10px"><div id="dres"></div>
+        <div id="dtree">${dTree(d, tops.filter((id) => d._ix.by[id].k === "Folder"), 0)}${topFiles.map((n) => dFile(n)).join("")}</div>` : noDrive()}</div>
+      <div class="card"><div class="row"><h2 style="margin:0">Linked documents</h2><div class="sp"></div>${isAdmin() ? `<button class="btn pri sm" data-add="Other">+ Add document link</button>` : ""}</div>
+      <p class="sub" style="margin:4px 0 10px">Contracts, reports and links from the tracking sheets, plus links added here. Opening a file uses your own Drive access.</p>
+      ${cats.map((c) => `<h3 style="margin:14px 0 8px">${esc(c)}</h3>${docsHTML(docs.filter((x) => x.cat === c))}`).join("") || `<div class="empty">No documents linked yet.</div>`}</div></div>
+    <div class="stack">${secs.map((x) => sectionHTML(x)).join("") || '<div class="card muted">No report or document-status rows in the tracking sheet for this school.</div>'}</div></div>`;
+  wireDocButtons(raw);
+  if (d) {
+    wireDrive(d);
+    $("#dq").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      $("#dtree").hidden = !!q;
+      if (!q) { $("#dres").innerHTML = ""; return; }
+      const hits = Object.values(d._ix.by).filter((n) => `${n.t} ${n.s || ""}`.toLowerCase().includes(q)).slice(0, 200);
+      $("#dres").innerHTML = hits.length ? `<div class="muted" style="margin-bottom:6px">${hits.length}${hits.length === 200 ? "+" : ""} match${hits.length === 1 ? "" : "es"}</div>` + hits.map((n) => n.k === "Folder" ? `<div class="dn f"><span class="ic Folder">DIR</span><div class="tt"><a href="${esc(dUrl(n))}" target="_blank" rel="noopener">${esc(n.t)}</a><small>${esc(dPath(d._ix, n))}</small></div></div>` : dFile(n, true, d._ix)).join("") : `<div class="empty">Nothing named like that in the snapshot. Open the school folder in Drive to search everything.</div>`;
+    };
+  }
+}
+function wireDocButtons(raw) {
+  document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => editDoc(raw, null, b.dataset.add)));
+  document.querySelectorAll("[data-ed]").forEach((b) => (b.onclick = () => editDoc(raw, +b.dataset.ed)));
+}
+
+
+// ---------- STEP / SCOrE / PALM sessions and SITREP (from the 2026-27 sheets in Drive) ----------
+async function getEng(id) {
+  if (!(id in S.eng)) { try { S.eng[id] = await S.be.get(`eng/${id}`); } catch (e) { console.warn(e); S.eng[id] = null; } }
+  return S.eng[id];
+}
+const PROGS = ["STEP", "SCOrE", "PALM", "IASPIRE", "EB orientation", "Subject-wise meeting", "Session"];
+function sessionsCard(e) {
+  const allS = (e && e.sessions) || [];
+  const yc = ayCounts(allS, (x) => [x.ay || "2026-27"]);
+  let ay = curAY(); if (ay !== "all" && !yc[ay]) ay = allS.length ? "all" : ay;
+  const ses = allS.filter((x) => ay === "all" || (x.ay || "2026-27") === ay);
+  if (!allS.length) return `<div class="card"><h2>STEP / SCOrE / PALM sessions</h2><div class="muted">No session rows found in any year's STEP / SCOrE / PALM sheets for this school.</div>${srcList(e)}</div>`;
+  const by = {}; ses.forEach((x) => { const b = (by[x.prog] = by[x.prog] || { done: 0, plan: 0 }); x.done ? b.done++ : b.plan++; });
+  const progs = PROGS.filter((p) => by[p]);
+  return `<div class="card" id="sesCard"><div class="row"><h2 style="margin:0">STEP / SCOrE / PALM sessions</h2><div class="sp"></div><span class="muted" style="font-size:13px">${esc(ayLabel(ay))}: ${ses.filter((x) => x.done).length} conducted · ${ses.filter((x) => !x.done).length} planned / undated</span></div>
+    ${ayChips(yc, ay, "data-sesay")}
+    <div class="kpis" style="margin:10px 0">${progs.map((p) => `<div class="kpi"><b>${by[p].done}</b><span>${esc(p)} conducted</span>${by[p].plan ? `<small>${by[p].plan} planned</small>` : ""}</div>`).join("")}</div>
+    <div class="chips" style="margin-bottom:10px"><button class="chip on" data-prog="">All</button>${progs.map((p) => `<button class="chip" data-prog="${esc(p)}">${esc(p)}</button>`).join("")}<button class="chip" data-prog="__done">Conducted only</button></div>
+    <div class="tblwrap"><table class="tbl ses"><thead><tr><th>Date</th><th>Programme</th><th>Topic</th><th>Grades / attendees</th><th>Mode</th><th>EB team</th><th>Status</th></tr></thead><tbody id="sesBody" data-ay="${esc(ay)}"></tbody></table></div>${srcList(e)}</div>`;
+}
+function sesRows(ses, f) {
+  return ses.filter((x) => !f || (f === "__done" ? x.done : x.prog === f)).map((x) => `<tr><td class="mono" style="white-space:nowrap">${esc(x.d ? fmtDate(x.d) : x.draw || "—")}${x.t ? `<br><small class="muted">${esc(x.t)}</small>` : ""}</td><td><span class="tag p-${esc(x.prog.split(" ")[0])}">${esc(x.prog)}</span></td>
+    <td><b>${esc(x.top)}</b>${x.desc ? `<div class="muted" style="font-size:12.5px">${esc(x.desc)}</div>` : ""}${x.l ? `<div><a href="${esc(x.l)}" target="_blank" rel="noopener">Link ↗</a></div>` : ""}<div class="muted" style="font-size:11.5px">${esc(x.tab)}</div></td>
+    <td>${esc([x.gr, x.n].filter(Boolean).join(" · "))}</td><td>${esc(x.mode)}${x.dur ? `<br><small class="muted">${esc(x.dur)}</small>` : ""}</td><td>${esc(x.team)}</td><td>${x.done ? '<span class="ok">✓ Conducted</span>' : `<span class="muted">${esc(x.st || "Planned")}</span>`}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">Nothing for this filter.</td></tr>`;
+}
+function srcList(e) {
+  const src = (e && e.sources) || [];
+  return src.length ? `<div class="muted" style="font-size:12.5px;margin-top:10px">Sheets (${src.length}): ${src.slice().sort((a, b) => (b.ay || "").localeCompare(a.ay || "")).map((x) => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)} ↗</a>`).join(" · ")}</div>` : "";
+}
+function sitrepCard(e, s) {
+  const sr = (e && e.sitrep) || {}; const pl = sr.planner || [], lg = sr.log || [], up = sr.updates || [];
+  if (!pl.length && !lg.length && !up.length) return s.region && /uae|middle east/i.test(s.region) ? `<div class="card"><h2>SITREP</h2><div class="muted">No SITREP sheet found for this school.</div></div>` : "";
+  const phases = [...new Set(pl.map((x) => x.ph || ""))];
+  const stc = (st) => /complet|done/i.test(st) ? "ok" : /progress|ongoing|partial/i.test(st) ? "warn" : /pend|not|delay/i.test(st) ? "bad" : "";
+  const nDone = pl.filter((x) => /complet|done/i.test(x.st)).length;
+  return `<div class="card"><div class="row"><h2 style="margin:0">SITREP — action planner</h2><div class="sp"></div><span class="muted" style="font-size:13px">${pl.length} actions${nDone ? ` · ${nDone} completed` : ""}</span></div>
+    ${up.length ? `<div class="note" style="margin:10px 0">${up.map((u) => `<div>• ${esc(u.x)}</div>`).join("")}</div>` : ""}
+    ${phases.map((ph) => `<details class="sec" ${ph === phases[0] ? "open" : ""}><summary>${esc(ph || "Actions")} <span class="src">· ${pl.filter((x) => (x.ph || "") === ph).length}</span></summary>
+      <div class="tblwrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Action</th><th>Responsible</th><th>Month / dates</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
+      ${pl.filter((x) => (x.ph || "") === ph).map((x) => `<tr><td>${esc(x.a)}${x.sess ? `<div class="muted" style="font-size:12px">${esc(x.sess)}</div>` : ""}${x.l ? ` <a href="${esc(x.l)}" target="_blank" rel="noopener">↗</a>` : ""}</td><td>${esc([x.p, x.k].filter(Boolean).join(" · "))}</td><td style="white-space:nowrap">${esc([x.m, [x.d1, x.d2].filter(Boolean).map((v) => (/^\d{4}-/.test(v) ? fmtDate(v) : v)).join(" – ")].filter(Boolean).join(" · "))}</td><td>${x.st ? `<span class="st ${stc(x.st)}">${esc(x.st)}</span>` : '<span class="muted">—</span>'}</td><td class="muted" style="font-size:12.5px">${esc(x.rem)}</td></tr>`).join("")}
+      </tbody></table></div></details>`).join("")}
+    ${lg.length ? `<h3 style="margin:14px 0 6px">Activity log</h3><div class="log">${lg.map((x) => `<div class="lg"><div class="d">${esc(/^\d{4}-/.test(x.d) ? fmtDate(x.d) : x.d)}<small>${esc(x.t)}</small></div><div><div class="t">${esc(x.x)}</div>${x.r ? `<div class="n">${esc(x.r)}</div>` : ""}${x.l ? `<a href="${esc(x.l)}" target="_blank" rel="noopener">Link ↗</a>` : ""}</div><div></div></div>`).join("")}</div>` : ""}
+    ${srcList({ sources: ((e && e.sources) || []).filter((x) => /sitrep/i.test(x.t)) })}</div>`;
+}
+function wireSessions(e) {
+  const b = $("#sesBody"); if (!b) return;
+  const ay = b.dataset.ay || "all";
+  const ses = (e.sessions || []).filter((x) => ay === "all" || (x.ay || "2026-27") === ay); b.innerHTML = sesRows(ses, "");
+  document.querySelectorAll("[data-sesay]").forEach((c) => (c.onclick = () => { setAY(c.dataset.sesay); route(); }));
+  document.querySelectorAll("[data-prog]").forEach((c) => (c.onclick = () => { document.querySelectorAll("[data-prog]").forEach((x) => x.classList.toggle("on", x === c)); b.innerHTML = sesRows(ses, c.dataset.prog); }));
+}
+
+// ---------- Drive: snapshot from the "04 Schools – EB" folder + live folder contents ----------
+async function getDrive(id) {
+  if (!(id in S.drive)) { try { S.drive[id] = await S.be.get(`drive/${id}`); } catch (e) { console.warn(e); S.drive[id] = null; } }
+  const d = S.drive[id];
+  if (d && !d._ix) { const by = {}, kids = {}; for (const n of d.items || []) { by[n.id] = n; (kids[n.p] = kids[n.p] || []).push(n); } d._ix = { by, kids }; }
+  return d;
+}
+const dUrl = (n) => n.u || (n.k === "Folder" ? `https://drive.google.com/drive/folders/${n.id}` : `https://drive.google.com/open?id=${n.id}`);
+const folderUrl = (id) => `https://drive.google.com/drive/folders/${id}`;
+const KSHORT = { Folder: "DIR", PDF: "PDF", Doc: "DOC", Sheet: "SHT", Excel: "XLS", Word: "DOC", Slides: "PPT", PowerPoint: "PPT", Image: "IMG", Video: "VID", CSV: "CSV", Form: "FRM", Shortcut: "LNK" };
+function kindOf(m) {
+  const t = (m || "").split("/").pop();
+  const map = [["folder", "Folder"], ["document", "Doc"], ["spreadsheet", "Sheet"], ["presentation", "Slides"], ["pdf", "PDF"], ["shortcut", "Shortcut"], ["sheet", "Excel"], ["wordprocessingml.document", "Word"], ["msword", "Word"], ["presentationml.presentation", "PowerPoint"], ["csv", "CSV"], ["jpeg", "Image"], ["png", "Image"], ["mp4", "Video"], ["form", "Form"]];
+  for (const [k, v] of map) if (t.endsWith(k)) return v;
+  return "File";
+}
+function dCount(ix, id, seen = new Set()) {
+  if (seen.has(id)) return 0; seen.add(id);
+  return (ix.kids[id] || []).reduce((a, n) => a + (n.k === "Folder" ? dCount(ix, n.id, seen) : 1), 0);
+}
+function dPath(ix, n, full) { const out = []; let c = ix.by[n.p]; let i = 0; while (c && i++ < 12) { out.unshift(c.t); c = ix.by[c.p]; } return (full ? out : out.slice(-3)).join(" / "); }
+const liveBtn = (id) => `<button class="btn xs" data-live="${esc(id)}" title="Read this folder's current contents from Google Drive">↻ Live</button>`;
+function dFile(n, showPath, ix) {
+  return `<div class="dn f"><span class="ic ${esc(n.k)}">${esc(KSHORT[n.k] || "FILE")}</span><div class="tt"><a href="${esc(dUrl(n))}" target="_blank" rel="noopener">${esc(n.t)}</a>
+    <small>${n.m ? "updated " + esc(fmtDate(n.m)) : ""}${showPath && ix ? (n.m ? " · " : "") + esc(dPath(ix, n)) : ""}${n.live ? " · live" : ""}</small>${n.s ? `<div class="snip">${esc(n.s)}</div>` : ""}</div></div>`;
+}
+function dFolder(ix, n, depth, openDepth) {
+  const kids = (ix.kids[n.id] || []).slice().sort((a, b) => (a.k !== "Folder") - (b.k !== "Folder") || a.t.localeCompare(b.t, undefined, { numeric: true }));
+  const cnt = dCount(ix, n.id);
+  const body = kids.map((k) => (k.k === "Folder" ? dFolder(ix, k, depth + 1, openDepth) : dFile(k))).join("") +
+    (n.more ? `<div class="dmore">Not read in the snapshot yet. ${liveBtn(n.id)} or <a href="${esc(dUrl(n))}" target="_blank" rel="noopener">open in Drive ↗</a></div>` : kids.length ? "" : `<div class="dmore">Empty folder.</div>`);
+  return `<details class="dn d" data-fid="${esc(n.id)}" ${depth < openDepth ? "open" : ""}><summary><span class="ic Folder">DIR</span><span class="tt"><b>${esc(n.t)}</b><small>${cnt ? cnt + " file" + (cnt > 1 ? "s" : "") : n.more ? "not read yet — use ↻ Live" : kids.length ? kids.length + " folder" + (kids.length > 1 ? "s" : "") : "empty"}${n.m ? " · updated " + esc(fmtDate(n.m)) : ""}${n.live ? " · live" : ""}</small></span>
+    <span class="dact">${liveBtn(n.id)}<a class="btn xs" href="${esc(dUrl(n))}" target="_blank" rel="noopener">Open in Drive ↗</a></span></summary><div class="dk">${body}</div></details>`;
+}
+function dTree(d, ids, openDepth = 1) { return (ids || []).filter((id) => d._ix.by[id]).map((id) => dFolder(d._ix, d._ix.by[id], 0, openDepth)).join(""); }
+function driveNote(d) {
+  const m = S.meta?.drive;
+  return `<p class="sub" style="margin:4px 0 10px">From the “04 Schools – EB” Drive folder (snapshot${S.meta?.built ? " of " + esc(fmtDate(S.meta.built)) : ""}${m ? `, ${m.items.toLocaleString("en-IN")} items read` : ""}). <b>↻ Live</b> reads a folder's current contents from Drive${S.be.preview ? " (works in the deployed app)" : ""}.</p>`;
+}
+async function liveList(fid) {
+  if (!S.be.driveToken) throw new Error("Live Drive reading works in the deployed app, not in this preview.");
+  const t = await S.be.driveToken(true);
+  if (!t) throw new Error("Drive access was not granted.");
+  const q = encodeURIComponent(`'${fid}' in parents and trashed=false`);
+  const out = []; let page = "";
+  do {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&orderBy=folder,name&fields=nextPageToken,files(id,name,mimeType,modifiedTime,webViewLink)${page ? "&pageToken=" + page : ""}`, { headers: { Authorization: `Bearer ${t}` } });
+    if (r.status === 401) { sessionStorage.removeItem("eb_dt"); throw new Error("Drive sign-in expired — click ↻ Live again."); }
+    if (!r.ok) throw new Error(`Drive said ${r.status}. You may not have access to this folder.`);
+    const j = await r.json(); page = j.nextPageToken || "";
+    for (const f of j.files || []) { const k = kindOf(f.mimeType); out.push({ id: f.id, t: f.name, k, p: fid, u: f.webViewLink, m: (f.modifiedTime || "").slice(0, 10), live: 1, ...(k === "Folder" ? { more: 1 } : {}) }); }
+  } while (page);
+  return out;
+}
+// one delegated handler: ↻ Live on any folder replaces its children with what is in Drive now
+function wireDrive(d) {
+  const root = $("#tab"); if (!root || root._dw) return; root._dw = true;
+  root.addEventListener("click", async (e) => {
+    const sn = e.target.closest(".snip"); if (sn) { sn.classList.toggle("full"); return; }
+    const b = e.target.closest("[data-live]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const fid = b.dataset.live; b.disabled = true; b.textContent = "Reading…";
+    try {
+      const kids = await liveList(fid);
+      const ix = d._ix; const old = new Set((ix.kids[fid] || []).map((n) => n.id));
+      for (const k of kids) { if (ix.by[k.id] && !ix.by[k.id].live) { Object.assign(k, { s: ix.by[k.id].s }); if (!ix.by[k.id].more && k.k === "Folder") delete k.more; } ix.by[k.id] = k; old.delete(k.id); }
+      ix.kids[fid] = kids;
+      if (ix.by[fid]) { delete ix.by[fid].more; ix.by[fid].live = 1; }
+      const el = root.querySelector(`details[data-fid="${CSS.escape(fid)}"]`);
+      if (el && ix.by[fid]) { const tmp = document.createElement("div"); tmp.innerHTML = dFolder(ix, ix.by[fid], 0, 1); el.replaceWith(tmp.firstElementChild); }
+      else { b.disabled = false; b.textContent = "↻ Live"; }
+      toast(`${kids.length} item${kids.length === 1 ? "" : "s"} in Drive now`);
+    } catch (err) { toast(err.message); b.disabled = false; b.textContent = "↻ Live"; }
+  });
+}
+function noDrive() { return `<div class="card muted">No Drive folder for this school was found in “04 Schools – EB”.</div>`; }
+
+// ---------- modals / edits (admins) ----------
+function modal(html, onSubmit, onDelete) {
+  const m = $("#modal");
+  m.innerHTML = `<form class="box form" id="mf">${html}<div class="row" style="margin-top:6px">${onDelete ? `<button type="button" class="btn danger" id="mdel">Delete</button>` : ""}<div class="sp"></div><button type="button" class="btn" id="mcancel">Cancel</button><button class="btn pri" type="submit">Save</button></div></form>`;
+  m.hidden = false;
+  const close = () => { m.hidden = true; m.innerHTML = ""; };
+  $("#mcancel").onclick = close;
+  m.onclick = (e) => { if (e.target === m) close(); };
+  if (onDelete) $("#mdel").onclick = async () => { if (confirm("Delete this?")) { await onDelete(); close(); } };
+  $("#mf").onsubmit = async (e) => { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); try { const ok = await onSubmit(fd); if (ok !== false) close(); } catch (err) { console.error(err); toast("Could not save: " + err.message, 5000); } };
+  const first = m.querySelector("input,textarea,select"); first && first.focus();
+}
+const by = () => ({ by: S.user.email, byName: S.me.name || S.user.name, at: "__SERVER_TIME__" });
+async function refreshSchool(id) { const d = await S.be.get(`schools/${id}`); if (d) { S.byId[id] = d; S.schools = S.schools.map((x) => (x._id === id ? d : x)); } route(); }
+function editSchool(raw) {
+  const s = raw ? view(raw) : { region: "Kerala", support: {} };
+  const f = (k, l, v, t = "input") => `<label>${l}${t === "textarea" ? `<textarea name="${k}">${esc(v || "")}</textarea>` : `<input name="${k}" value="${esc(v || "")}">`}</label>`;
+  modal(`<h2>${raw ? "Edit school details" : "Add a school"}</h2>
+    ${f("name", "School name", s.name)}<div class="two">${f("short", "Short name", s.short)}<label>Region<select name="region">${REGIONS.map((r) => `<option ${s.region === r ? "selected" : ""}>${r}</option>`).join("")}</select></label></div>
+    <div class="two">${f("state", "State / country", s.state)}${f("group", "Group", s.group)}</div>
+    <div class="two">${f("grades", "Grades", s.grades)}${f("startYear", "With EduBrisk since", s.startYear)}</div>
+    <div class="two">${f("category", "Category", s.category)}${f("curriculum", "Curriculum", s.curriculum)}</div>
+    <div class="two">${f("contractStatus", "Contract status", s.contractStatus)}${f("retention", "Retention AY 2026–27", s.retention)}</div>
+    <div class="two">${f("sp1", "Primary support", s.support?.primary)}${f("sp2", "Secondary support", s.support?.secondary)}</div>${f("sp3", "Third support", s.support?.third)}
+    ${f("notes", "Notes", s.notes, "textarea")}
+    ${raw ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="archived" ${s.archived ? "checked" : ""} style="width:auto"> Archived (no longer a client – hidden from the list)</label>` : ""}`,
+    async (d) => {
+      if (!d.name.trim()) { toast("School name is needed"); return false; }
+      const over = { name: d.name.trim(), short: d.short.trim() || d.name.trim(), region: d.region, state: d.state, group: d.group, grades: d.grades, startYear: d.startYear, category: d.category, curriculum: d.curriculum, contractStatus: d.contractStatus, retention: d.retention, support: { primary: d.sp1, secondary: d.sp2, third: d.sp3 }, notes: d.notes, archived: !!d.archived };
+      if (raw) { await S.be.set(`schools/${raw._id}`, { over: { ...(raw.over || {}), ...over }, overAt: "__SERVER_TIME__", overBy: S.user.email }, true); await refreshSchool(raw._id); }
+      else {
+        const id = over.short.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "school";
+        if (S.byId[id]) { toast("A school with that short name already exists"); return false; }
+        await S.be.set(`schools/${id}`, { ...over, over: {}, sections: [], docs: [], counts: { teachers: 0, students: 0 }, chunks: {}, createdBy: S.user.email, createdAt: "__SERVER_TIME__", source: "app" });
+        await loadSchools(); location.hash = `#/s/${id}`;
+      }
+      toast("Saved");
+    });
+}
+function editPlan(raw) {
+  const p = view(raw).plan;
+  const t = (k, l) => `<label>${l}<textarea name="${k}">${esc(p[k] || "")}</textarea></label>`;
+  modal(`<h2>Edit engagement plan</h2><p class="sub" style="margin:0">${esc(raw.name)}</p>
+    ${t("today", "Today")}${t("next7_15", "Next 7–15 days")}${t("next15_30", "Next 15–30 days")}
+    <div class="two"><label>Target<input name="target" value="${esc(p.target || "")}"></label><label>Engagement team (comma separated)<input name="team" value="${esc((p.team || []).join(", "))}"></label></div>
+    ${t("strategy", "Strategy & implementation plan")}${t("currentStatus", "Current status")}${t("completed", "Completed engagements")}
+    <div class="two"><label>Teacher subscriptions 2026–27<input name="subsTeachers" value="${esc(p.subsTeachers || "")}"></label><label>Student subscriptions 2026–27<input name="subsStudents" value="${esc(p.subsStudents || "")}"></label></div>`,
+    async (d) => {
+      const planOver = { ...d, team: d.team.split(",").map((x) => x.trim()).filter(Boolean), at: Date.now(), by: S.user.email, byName: S.me.name || S.user.name };
+      await S.be.set(`schools/${raw._id}`, { planOver }, true); await refreshSchool(raw._id); toast("Plan saved");
+    });
+}
+function editLog(raw, l) {
+  l = l || { date: today(), type: "Meeting" };
+  modal(`<h2>${l._id ? "Edit engagement" : "Log an engagement"}</h2><p class="sub" style="margin:0">${esc(raw.name)}</p>
+    <div class="two"><label>Date<input type="date" name="date" value="${esc(l.date)}" required></label><label>Type<select name="type">${LOG_TYPES.map((t) => `<option ${l.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+    <label>What happened<input name="title" value="${esc(l.title || "")}" required placeholder="e.g. PALM session date confirmed with principal"></label>
+    <label>Notes / outcome / next step<textarea name="notes">${esc(l.notes || "")}</textarea></label>
+    <div class="two"><label>School people involved<input name="people" value="${esc(l.people || "")}"></label><label>Link (minutes, slides, sheet)<input name="link" value="${esc(l.link || "")}"></label></div>`,
+    async (d) => {
+      const data = { school: raw._id, ...d, ...(l._id ? { editedBy: S.user.email, editedAt: "__SERVER_TIME__", by: l.by, byName: l.byName, at: l.at } : by()) };
+      if (l._id) await S.be.set(`log/${l._id}`, data); else await S.be.add("log", data);
+      await getLogs(raw._id, true); route(); toast("Saved");
+    }, l._id ? async () => { await S.be.del(`log/${l._id}`); await getLogs(raw._id, true); route(); } : null);
+}
+async function editContact(raw, idx) {
+  const c = await getContacts(raw._id); const app = [...(c.app || [])];
+  const x = idx === null ? {} : app[idx];
+  const f = (k, l) => `<label>${l}<input name="${k}" value="${esc(x[k] || "")}"></label>`;
+  modal(`<h2>${idx === null ? "Add contact" : "Edit contact"}</h2><p class="sub" style="margin:0">${esc(raw.name)}</p>
+    <div class="two">${f("name", "Name")}${f("role", "Role (Principal, Coordinator, HOD…)")}</div><div class="two">${f("email", "Email")}${f("phone", "Phone")}</div><label>Notes<textarea name="notes">${esc(x.notes || "")}</textarea></label>`,
+    async (d) => { if (!d.name.trim()) { toast("Name is needed"); return false; } const item = { ...d, by: S.user.email, at: Date.now() }; if (idx === null) app.unshift(item); else app[idx] = item; await S.be.set(`contacts/${raw._id}`, { app, school: raw._id }, true); S.contacts[raw._id] = null; route(); toast("Saved"); },
+    idx === null ? null : async () => { app.splice(idx, 1); await S.be.set(`contacts/${raw._id}`, { app, school: raw._id }, true); S.contacts[raw._id] = null; route(); });
+}
+function editDoc(raw, idx, cat) {
+  const app = [...(raw.appDocs || [])]; const x = idx === null ? { cat: cat || "Other" } : app[idx];
+  modal(`<h2>${idx === null ? "Add document link" : "Edit document link"}</h2><p class="sub" style="margin:0">${esc(raw.name)}</p>
+    <label>Title<input name="title" value="${esc(x.title || "")}" required></label><label>Link (Drive, Docs, Sheets…)<input name="url" value="${esc(x.url || "")}" required></label>
+    <div class="two"><label>Category<select name="cat">${DOC_CATS.map((c) => `<option ${x.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Type<select name="kind">${["Link", "Folder", "PDF", "Doc", "Sheet", "Slides"].map((k) => `<option ${x.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label></div>`,
+    async (d) => { if (!/^https?:\/\//.test(d.url)) { toast("The link should start with https://"); return false; } const item = { ...d, modified: today(), by: S.user.email, byName: S.me.name || S.user.name }; if (idx === null) app.unshift(item); else app[idx] = item; await S.be.set(`schools/${raw._id}`, { appDocs: app }, true); await refreshSchool(raw._id); toast("Saved"); },
+    idx === null ? null : async () => { app.splice(idx, 1); await S.be.set(`schools/${raw._id}`, { appDocs: app }, true); await refreshSchool(raw._id); });
+}
+
+// ---------- setup ----------
+function setupCoverage() {
+  const cov = (S.meta && S.meta.coverage) || [];
+  if (!cov.length) { $("#tab").innerHTML = `<div class="card"><h2>Data coverage</h2><div class="muted">Import the data file first.</div></div>`; return; }
+  const cell = (v, warn) => `<td class="${v ? "" : warn ? "gap" : "muted"}" style="text-align:right">${v ? (+v).toLocaleString("en-IN") : "—"}</td>`;
+  const gaps = (x) => [!x.t && "teachers", !x.s && "students", !x.c && "contacts", !x.syl && "syllabus plan", !x.ses && "STEP/SCOrE sessions"].filter(Boolean);
+  $("#tab").innerHTML = `<div class="card"><h2>Data coverage — what each school has in the app</h2>
+    <p class="sub">Counts from the last import. Red = nothing found for that school in the sheets, Drive or Zoho. Fill these in the app or point the team to the missing sheet.</p>
+    <div class="tblwrap" style="max-height:none"><table class="tbl"><thead><tr><th>School</th><th>Region</th><th style="text-align:right">Teachers</th><th style="text-align:right">Students</th><th style="text-align:right">Contacts</th><th style="text-align:right">Syllabus folders</th><th style="text-align:right">Book folders</th><th style="text-align:right">Sessions</th><th style="text-align:right">Conducted</th><th style="text-align:right">SITREP actions</th><th style="text-align:right">Drive items</th><th>Missing</th></tr></thead><tbody>
+    ${cov.map((x) => `<tr><td><a href="#/s/${esc(x.id)}">${esc(x.n)}</a></td><td class="muted">${esc(x.r || "")}</td>${cell(x.t, 1)}${cell(x.s, 1)}${cell(x.c, 1)}${cell(x.syl, 1)}${cell(x.books)}${cell(x.ses, 1)}${cell(x.done)}${cell(x.sit)}${cell(x.drv)}<td style="font-size:12.5px">${esc(gaps(x).join(", "))}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="card" style="margin-top:16px"><h2>By academic year — teachers / students / sessions</h2>
+    <p class="sub">How many teachers and students appear in each year's sheets, and how many STEP / SCOrE / PALM sessions are recorded for that year. “—” = no sheet with that data was found in Drive for that year.</p>
+    <div class="tblwrap" style="max-height:none"><table class="tbl"><thead><tr><th>School</th>${AYS.slice().reverse().map((y) => `<th style="text-align:center">${y}</th>`).join("")}</tr></thead><tbody>
+    ${cov.map((x) => `<tr><td><a href="#/s/${esc(x.id)}">${esc(x.n)}</a></td>${AYS.slice().reverse().map((y) => { const c = (x.yc || {})[y]; return `<td class="mono" style="text-align:center;font-size:12px;white-space:nowrap">${c ? `${c.t || "—"} / ${c.s || "—"} / ${c.ses || "—"}` : '<span class="muted">—</span>'}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+async function setupPage(tab) {
+  const tabs = [["team", "Team"], ["access", "What team members see"], ["coverage", "Data coverage"], ...(canCreds() ? [["scan", "Drive scan"]] : []), ["import", "Import data"], ["backup", "Backup"]];
+  shell("setup", `<h1>Setup</h1><nav class="tabs">${tabs.map(([k, l]) => `<a href="#/setup/${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</nav><div id="tab"></div>`);
+  if (tab === "team") return setupTeam();
+  if (tab === "access") return setupAccess();
+  if (tab === "import") return setupImport();
+  if (tab === "coverage") return setupCoverage();
+  if (tab === "scan") return setupScan();
+  if (tab === "backup") return setupBackup();
+}
+async function setupTeam() {
+  const team = (await S.be.list("team")).sort((a, b) => (a.role === "admin" ? 0 : 1) - (b.role === "admin" ? 0 : 1) || (a.name || "").localeCompare(b.name || ""));
+  $("#tab").innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">Team</h2><div class="sp"></div><button class="btn pri sm" id="addT">+ Add person</button></div>
+    <p class="sub">Only people on this list can sign in. Admins can edit everything; team members can view what is allowed under “What team members see”.</p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Google account</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+    ${team.map((t) => `<tr><td><b>${esc(t.name || "")}</b></td><td>${esc(t._id)}</td><td>${t.role === "admin" ? '<span class="tag" style="background:var(--gold);color:var(--navy)">Admin</span>' : '<span class="tag grey">Team member</span>'}</td><td>${t.active === false ? '<span class="tag warn">No access</span>' : '<span class="tag ok">Active</span>'}</td><td><button class="btn sm" data-t="${esc(t._id)}">Edit</button></td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  const edit = (t) => modal(`<h2>${t ? "Edit person" : "Add person"}</h2>
+    <label>Name<input name="name" value="${esc(t?.name || "")}" required></label><label>Google account email<input name="email" type="email" value="${esc(t?._id || "")}" ${t ? "readonly" : ""} required></label>
+    <div class="two"><label>Role<select name="role"><option value="member">Team member (view)</option><option value="admin" ${t?.role === "admin" ? "selected" : ""}>Admin (edit everything)</option></select></label>
+    <label>Access<select name="active"><option value="1">Active</option><option value="0" ${t?.active === false ? "selected" : ""}>No access</option></select></label></div>`,
+    async (d) => { const email = d.email.trim().toLowerCase(); if (email === S.user.email && d.role !== "admin") { toast("You can't remove your own admin role"); return false; } await S.be.set(`team/${email}`, { name: d.name.trim(), role: d.role, active: d.active === "1", ...(t ? { editedBy: S.user.email } : { addedBy: S.user.email, addedAt: "__SERVER_TIME__" }) }, true); setupTeam(); toast("Saved"); },
+    t && t._id !== S.user.email ? async () => { await S.be.del(`team/${t._id}`); setupTeam(); } : null);
+  $("#addT").onclick = () => edit(null);
+  document.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => edit(team.find((t) => t._id === b.dataset.t))));
+}
+async function setupAccess() {
+  const a = S.access;
+  const opt = (k, l, d) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0ede5"><input type="checkbox" name="${k}" ${a[k] ? "checked" : ""} style="width:auto;margin-top:3px"><span><b>${l}</b><br><span class="muted">${d}</span></span></label>`;
+  $("#tab").innerHTML = `<form class="card form" id="af" style="max-width:720px"><h2>What team members see</h2>
+    <p class="sub" style="margin:0">Admins always see everything. Every team member always sees school details, the engagement plan, the engagement log, sheet sections and syllabus & books.</p>
+    ${opt("teachers", "Teachers tab", "Teacher names, emails and EB user IDs.")}${opt("students", "Students tab", "Student names, grades, sections and login emails. Students are children — keep this off unless the team needs it.")}
+    ${opt("contacts", "Contacts tab", "Principals, coordinators and other school contacts.")}${opt("phones", "Phone numbers", "Mobile numbers of contacts, teachers and students.")}${opt("documents", "Documents tab", "Contracts, agreements, reports and Drive folder links.")}
+    <div class="row"><div class="sp"></div><button class="btn pri">Save</button></div></form>`;
+  $("#af").onsubmit = async (e) => { e.preventDefault(); const fd = new FormData(e.target); const v = Object.fromEntries(Object.keys(DEFAULT_ACCESS).map((k) => [k, fd.get(k) === "on"])); await S.be.set("settings/access", { ...v, by: S.user.email, at: "__SERVER_TIME__" }); S.access = v; toast("Saved — team members see the change next time they open the app"); };
+}
+function setupImport() {
+  $("#tab").innerHTML = `<div class="card" style="max-width:820px"><h2>Import school data</h2>
+    <p class="sub">Upload <b>clientschools_seed.json</b> (built from the engagement-tracking sheets, the Zoho contacts export and the Drive folder). Importing again replaces the imported data — but keeps everything added in this app: engagement log, contacts and document links added here, and edits to school details and plans.</p>
+    <div class="note">What is imported: school list and details, engagement plan, every sheet row for each school, documents found in Drive, key contacts, teachers and students.${canCreds() ? " Login passwords are in a separate file, <b>clientschools_credentials.json</b> — upload it here too; it goes into a locked collection only Arwa and Alvin can read." : ""}</div>
+    <div class="row" style="margin-top:14px"><input type="file" id="ifile" accept=".json,application/json"><div class="sp"></div><label style="font-size:13px"><input type="checkbox" id="iplan"> Also replace plans edited in the app</label></div>
+    <div id="iprev" style="margin-top:14px"></div></div>
+    ${S.meta ? "" : ""}`;
+  $("#ifile").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    let data; try { data = JSON.parse(await f.text()); } catch { $("#iprev").innerHTML = `<div class="note">That file is not valid JSON.</div>`; return; }
+    if (data.kind === "credentials" && data.creds) {
+      if (!canCreds()) { $("#iprev").innerHTML = `<div class="note">Only Arwa and Alvin can import login credentials.</div>`; return; }
+      const n = Object.values(data.creds).reduce((a, c) => a + Object.keys(c.t || {}).length + Object.keys(c.s || {}).length, 0);
+      $("#iprev").innerHTML = `<div class="card"><b>Login credentials for ${Object.keys(data.creds).length} schools · ${n.toLocaleString("en-IN")} accounts</b><div class="sub">Stored in a separate, locked collection. Only arwa.f@ and alvin.j@ can read it — not other admins, not team members.</div><button class="btn gold" id="irun">Import credentials</button> <span id="iprog" class="muted"></span></div>`;
+      $("#irun").onclick = async () => { $("#irun").disabled = true; try { const ops = []; for (const [sid, c] of Object.entries(data.creds)) for (const k of ["t", "s"]) ops.push({ op: "set", path: `creds/${sid}__${k}`, data: { school: sid, kind: k, list: Object.entries(c[k] || {}).map(([key, v]) => [key, v.pw || "", v.un || "", v.ay || ""]) } }); await S.be.batch(ops, (d, n2) => ($("#iprog").textContent = `Saved ${d} of ${n2}…`)); S.creds = {}; toast("Credentials imported"); $("#iprog").textContent = "Done."; } catch (err) { console.error(err); $("#iprog").textContent = "Import failed: " + err.message; $("#irun").disabled = false; } };
+      return;
+    }
+    if (!data.schools) { $("#iprev").innerHTML = `<div class="note">That file doesn't look like an Accord seed file.</div>`; return; }
+    const nT = Object.values(data.people || {}).reduce((a, p) => a + (p.teachers || []).length, 0), nS = Object.values(data.people || {}).reduce((a, p) => a + (p.students || []).length, 0);
+    $("#iprev").innerHTML = `<div class="card" style="background:#faf9f5"><b>${data.schools.length} schools · ${nT.toLocaleString("en-IN")} teachers · ${nS.toLocaleString("en-IN")} students</b><div class="sub">Built ${esc(data.meta?.built || "")}</div><ul class="sub">${(data.meta?.sources || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <button class="btn gold" id="irun">Import now</button> <span id="iprog" class="muted"></span></div>`;
+    $("#irun").onclick = async () => { $("#irun").disabled = true; try { await importSeed(data, { replacePlans: $("#iplan").checked, progress: (m) => ($("#iprog").textContent = m) }); toast("Import finished"); location.hash = "#/"; } catch (err) { console.error(err); $("#iprog").textContent = "Import failed: " + err.message; $("#irun").disabled = false; } };
+  };
+}
+async function importSeed(data, opt = {}) {
+  const P = opt.progress || (() => {});
+  const existing = Object.fromEntries((await S.be.list("schools")).map((s) => [s._id, s]));
+  const ops = [];
+  const CH = 700;
+  for (const s of data.schools) {
+    const { contacts, ...rest } = s; const id = s.id; const old = existing[id] || {};
+    const ppl = (data.people || {})[id] || {};
+    const t = ppl.teachers || [], st = ppl.students || [];
+    const chunks = { t: Math.ceil(t.length / CH), s: Math.ceil(st.length / CH) };
+    const doc = { ...rest, contract: (data.contracts || {})[id] || null, chunks, importedAt: "__SERVER_TIME__", importedBy: S.user.email };
+    delete doc.id;
+    if (old.planOver && !opt.replacePlans) doc.planOver = old.planOver; else doc.planOver = null;
+    ops.push({ op: "set", path: `schools/${id}`, data: doc, merge: true });
+    ops.push({ op: "set", path: `contacts/${id}`, data: { list: contacts || [], school: id }, merge: true });
+    for (const [k, arr] of [["t", t], ["s", st]]) {
+      for (let i = 0; i < chunks[k]; i++) ops.push({ op: "set", path: `people/${id}__${k}__${i}`, data: { school: id, kind: k, chunk: i, list: arr.slice(i * CH, (i + 1) * CH) } });
+      for (let i = chunks[k]; i < ((old.chunks || {})[k] || 0); i++) ops.push({ op: "del", path: `people/${id}__${k}__${i}` });
+    }
+  }
+  for (const [id, d] of Object.entries(data.drive || {})) {
+    if (!S.byId[id] && !data.schools.some((x) => x.id === id)) continue;
+    ops.push({ op: "set", path: `drive/${id}`, data: { school: id, at: data.meta?.built || "", ...d } });
+  }
+  for (const [id, e] of Object.entries(data.eng || {})) ops.push({ op: "set", path: `eng/${id}`, data: { school: id, ...e } });
+  const cov = data.schools.map((x) => { const p = (data.people || {})[x.id] || {}; const e = (data.eng || {})[x.id] || {}; const d = (data.drive || {})[x.id] || {};
+    const yc = {}; for (const [k, arr] of [["t", p.teachers || []], ["s", p.students || []]]) for (const q of arr) for (const y of q.ays || ["2026-27"]) { yc[y] = yc[y] || { t: 0, s: 0, ses: 0 }; yc[y][k]++; }
+    for (const z of e.sessions || []) { const y = z.ay || "2026-27"; yc[y] = yc[y] || { t: 0, s: 0, ses: 0 }; yc[y].ses++; }
+    return { id: x.id, n: x.short || x.name, r: x.region, yc, t: (p.teachers || []).length, s: (p.students || []).length, c: (x.contacts || []).length, syl: (d.sylF || []).length, books: (d.bookF || []).length, ses: (e.sessions || []).length, done: (e.sessions || []).filter((z) => z.done).length, sit: ((e.sitrep || {}).planner || []).length, drv: (d.items || []).length, plan: !!(x.plan && (x.plan.today || x.plan.target || x.plan.strategy)) }; });
+  ops.push({ op: "set", path: "meta/import", data: { at: "__SERVER_TIME__", by: S.user.email, built: data.meta?.built || "", sources: data.meta?.sources || [], schools: data.schools.length, drive: data.meta?.driveCrawl || null, coverage: cov } });
+  P(`Writing ${ops.length} records…`);
+  await S.be.batch(ops, (d, n) => P(`Saved ${d} of ${n} records…`));
+  S.people = {}; S.contacts = {}; S.drive = {}; S.eng = {}; S._allP = null;
+  await loadSchools();
+  if (!opt.silent) P("Done.");
+}
+async function setupBackup() {
+  $("#tab").innerHTML = `<div class="card" style="max-width:720px"><h2>Backup</h2><p class="sub">Downloads everything entered in this app (school edits, plans, engagement log, contacts and document links) plus the imported school data, as one JSON file. Teachers and students are included only if you tick the box.</p>
+    <label style="font-size:13px"><input type="checkbox" id="bpeople"> Include teachers and students</label><div style="margin-top:12px"><button class="btn pri" id="bgo">Download backup</button></div></div>`;
+  $("#bgo").onclick = async () => {
+    const out = { exportedAt: new Date().toISOString(), by: S.user.email, schools: await S.be.list("schools"), contacts: await S.be.list("contacts"), log: await S.be.list("log"), team: await S.be.list("team"), access: S.access };
+    if ($("#bpeople").checked) out.people = await S.be.list("people");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = `clientschools-backup-${today()}.json`; a.click();
+  };
+}
+
+// ---------- utils ----------
+function downloadCSV(name, rows) {
+  const csv = rows.map((r) => r.map((v) => { v = String(v ?? ""); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = name; a.click();
+}
+// ---------- Drive scan (Arwa & Alvin only) ----------
+// Walks every school folder in "04 Schools – EB", refreshes the Drive snapshot, and reads
+// contracts (Google Docs), login / account sheets (teachers, students, passwords) and
+// STEP / SCOrE / PALM session sheets. Only files changed since the last scan are re-read,
+// unless "Full scan" is chosen.
+
+const SCAN_ROOT = "1viHHuYrW0tZTMLhZLsnAug0EmP-K4IRQ";
+const GDOC = "application/vnd.google-apps.document", GSHEET = "application/vnd.google-apps.spreadsheet", GFOLDER = "application/vnd.google-apps.folder";
+const RX = {
+  contract: /contract|agreement|\bmou\b|annexure|excerpts/i,
+  notContract: /proposal|draft|old|comments|reply|covering/i,
+  teacherSheet: /teacher|staff/i,
+  studentSheet: /student/i,
+  loginSheet: /login|account creation|details|user list|credentials/i,
+  sessionSheet: /\bstep\b|score|palm|session|sitrep|planning doc|training/i,
+  skipSheet: /attendance|usage|marks|result|quiz|target setting|profil|survey|template|dummy|count|laptop|assessment|observation/i,
+  skipTab: /attendance|usage|marks|result|summary|package|disabled|removed|resigned|parent/i,
+};
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const ayOf = (y, m) => { const s = m >= 4 ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; };
+function ayFromTitle(t, modified) {
+  const m = String(t || "").match(/(20\d\d)\s*[-–]\s*(20)?(\d\d)(?!\d)/);
+  if (m && +m[3] === (+m[1] + 1) % 100) return `${m[1]}-${m[3]}`;
+  const d = modified ? new Date(modified) : null;
+  return d ? ayOf(d.getFullYear(), d.getMonth() + 1) : "";
+}
+
+// ---- contract text → extract ----
+function parseContract(text, title) {
+  const t = String(text || "").replace(/\r/g, "").replace(/[*\\#_|]+/g, " ").replace(/[ \t]+/g, " ");
+  const x = { src: "scan", doc: title };
+  let m = t.match(/dated\s+(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})[,\s]+(20\d\d)/i) || t.match(/on this (\d{1,2})(?:st|nd|rd|th)? day of ([A-Za-z]+),?\s+(20\d\d)/i);
+  if (m && MONTHS[m[2].slice(0, 3).toLowerCase()]) x.date = `${m[3]}-${String(MONTHS[m[2].slice(0, 3).toLowerCase()]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
+  m = t.match(/(?:Agreement\s*)?(?:Ref\.?\s*)?No[.:]?\s*:?\s*((?:EB|TP)\/[A-Z0-9()\/.-]+\/\d{4})/i);
+  if (m) x.ref = m[1];
+  m = t.match(/(?:period of (?:the )?contract|contract period) is (?:for )?([^.\n]{4,160})/i);
+  if (m) x.period = m[1].trim().replace(/\s+from the date of signing.*$/i, "").replace(/\s+w$/i, "");
+  const ys = [...(x.period || "").matchAll(/(20\d\d)\s*[-–]\s*(20\d\d|\d\d)(?!\d)/g)].map((r) => [+r[1], r[2].length === 4 ? +r[2] : 2000 + +r[2]]).filter(([a, b]) => b >= a && b <= a + 6);
+  if (ys.length) { x.start = `${Math.min(...ys.map((r) => r[0]))}-04-01`; x.end = `${Math.max(...ys.map((r) => r[1]))}-03-31`; x.endBasis = "contract text (Drive scan)"; }
+  // grades: the "Grades / No of students" table, else the most common "Grade a to b" phrase
+  const gsec = t.split(/Grades and platform features|Grades\/No of students|Academic Year\s+Grades/i)[1] || "";
+  m = gsec.match(/Grades?\s*(KG|\d{1,2})\s*(?:to|-|–)\s*(\d{1,2})/i) || t.match(/platform (?:for|to) Grades?\s*(KG|\d{1,2})\s*(?:to|-|–)\s*(\d{1,2})/i);
+  if (m) x.grades = `${m[1]}–${m[2]}`;
+  else {
+    const c = {}; for (const r of t.matchAll(/Grades?\s*(KG|\d{1,2})\s*(?:to|-|–)\s*(?:Grade\s*)?(\d{1,2})/gi)) { const k = `${r[1]}–${r[2]}`; c[k] = (c[k] || 0) + 1; }
+    const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; if (best) x.grades = best[0];
+  }
+  m = gsec.match(/(?:Total[:\s]*)?([\d,]{2,6})\s*Students/i) || t.match(/about\s+([\d,]{2,6})\s+Students/i);
+  if (m) x.students = m[1];
+  // subjects by grade band
+  const SUBJ = /mathematics|maths|science|physics|chemistry|biology|social|history|geography|economics|political|computer|english|hindi|evs|accountancy|business|arabic|islamic|malayalam|tamil|kannada|french/i;
+  const sub = t.split(/Subjects? Included|Subject-specific resources/i).slice(1).join(" ").split(/Implementation\b|Accounts provided|Responsibilities of/i)[0] || "";
+  const bands = {};
+  let cur = null;
+  for (const raw of sub.split(/\n|\t(?=(?:Grades?|Gr\.?)\s*(?:KG|\d))/i)) {
+    const line = raw.replace(/^[\s\-•●⚫·]+/, "").trim(); if (!line) continue;
+    const g = line.match(/^(?:Grades?|Gr\.?)\s*((?:KG\s*\d?|\d{1,2})(?:\s*(?:to|-|–|&)\s*\d{1,2})?)/i);
+    if (g) { cur = "Grades " + g[1].replace(/\s+/g, " ").replace(/\s*(to|–|-)\s*/i, "-"); bands[cur] = bands[cur] || []; }
+    if (/^(CBQ|Competency)/i.test(line) && cur) { bands[cur].push("Competency-Based Questions"); cur = cur + " (CBQ)"; bands[cur] = bands[cur] || []; continue; }
+    if (/^Question Bank/i.test(line)) continue;
+    if (!cur) continue;
+    for (const part of line.replace(/CBSE Curriculum-Based|Skill Based|Teaching & Learning Content|Resource|Subjects Included/gi, "\n").split(/\n|(?<=\))\s+(?=[A-Z])/)) {
+      const p = part.replace(/^[\s\-•●⚫·]+/, "").trim();
+      if (p && SUBJ.test(p) && p.length < 140 && !/no other subjects|please note/i.test(p)) bands[cur].push(p);
+    }
+  }
+  for (const k of Object.keys(bands)) if (/\(CBQ\)$/.test(k)) { const base = k.replace(/ \(CBQ\)$/, ""); if (bands[k].length) bands[base] = [...(bands[base] || []).filter((v) => v !== "Competency-Based Questions"), "Competency-Based Questions (" + bands[k].join(", ") + ")"]; delete bands[k]; }
+  x.subjects = Object.fromEntries(Object.entries(bands).map(([k, v]) => [k, [...new Set(v)].join(", ")]).filter(([, v]) => v));
+  const svc = [];
+  for (const [k, re] of [["STEP", /STEP[^\n]{0,80}?\(\s*(\d+)\s*Hrs?/i], ["SCOrE", /SCOrE[^\n]{0,80}?\(\s*(\d+)\s*Hrs?/i], ["PALM", /PALM[^\n]{0,80}?\(\s*(\d+)\s*Hrs?/i]]) { const r = t.match(re); if (r) svc.push(`${k} ${r[1]} hrs`); }
+  if (/holistic progress card/i.test(t)) svc.push("Holistic Progress Card");
+  if (/data triangulation/i.test(t)) svc.push("Data triangulation & analytics");
+  if (/inspection/i.test(t)) svc.push("Inspection support");
+  if (/R\.I\.S\.E/i.test(t)) svc.push("R.I.S.E teacher programme");
+  if (svc.length) x.services = svc;
+  return x;
+}
+
+// ---- sheet rows → people ----
+function headerRow(rows) {
+  for (let i = 0; i < Math.min(rows.length, 12); i++) { const r = rows[i] || []; if (r.some((c) => /\bname\b/i.test(c)) && r.filter(Boolean).length >= 3) return i; }
+  return -1;
+}
+const colOf = (h, re, avoid) => h.findIndex((x) => re.test(x || "") && !(avoid && avoid.test(x || "")));
+function gradeSec(s) {
+  s = String(s || "").trim(); const R = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12 };
+  let m = s.match(/(?:gr(?:ade)?\.?|class|std\.?)?\s*(\d{1,2})\s*[-\s]?\s*([A-Z]{1,2}\d?)?\b/i);
+  if (m && +m[1] >= 1 && +m[1] <= 12) return [String(+m[1]), (m[2] || "").toUpperCase()];
+  m = s.match(/\b(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)\s*[-\s]?\s*([A-Z])?\b/);
+  return m ? [String(R[m[1]]), (m[2] || "").toUpperCase()] : ["", ""];
+}
+function parsePeopleTab(rows, kind, tabName) {
+  const out = []; const hi = headerRow(rows); if (hi < 0) return out;
+  const h = rows[hi].map((x) => String(x || ""));
+  const cn = colOf(h, /full name|teacher'?s? name|student'?s? name|first name|\bname\b/i, /parent|father|mother|user|school/i);
+  const ce = colOf(h, /user ?name|username|login|e-?mail|mail id/i, /parent|father|mother/i);
+  const cp = colOf(h, /pass\s*word|^\s*pwd|^\s*pass\b/i, /passport|parent|teachscope|ts360/i);
+  const cm = kind === "t" ? colOf(h, /mobile|contact|phone/i, /parent/i) : -1; // never student / parent phones
+  const cg = colOf(h, /grade|class|std/i, /name/i), cs = colOf(h, /div|section|\bsec\b/i, /name/i);
+  const ci = colOf(h, /adm|admission|ad no|user id|\bid\b/i, /name|mail/i);
+  const ct = kind === "t" ? h.map((x, i) => (/grade|subject|designation|role|responsib/i.test(x) && !/pass/i.test(x) ? i : -1)).filter((i) => i >= 0) : [];
+  if (cn < 0) return out;
+  const [tg, ts] = kind === "s" && !/sheet\s*\d|copy|form/i.test(tabName || "") ? gradeSec(tabName) : ["", ""];
+  for (const r of rows.slice(hi + 1)) {
+    const v = (i) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
+    const n = v(cn); if (!n || /^(name|total|student name)$/i.test(n)) continue;
+    const login = v(ce).toLowerCase(); const e = login.includes("@") ? login : "", un = e ? "" : login;
+    if (kind === "t" && !e) continue;
+    let [g, s] = kind === "s" && cg >= 0 && v(cg) ? gradeSec(v(cg)) : [tg, ts]; if (cs >= 0 && v(cs)) s = v(cs).toUpperCase().slice(0, 4);
+    out.push({ n, e, un, pw: v(cp).slice(0, 60), m: cm >= 0 ? v(cm).replace(/[^\d+]/g, "") : "", id: v(ci), g: g || tg, sec: s || ts, ti: ct.map(v).filter(Boolean).join(" · ") });
+  }
+  return out;
+}
+function parseSessionsTab(rows, title, tab, ay) {
+  const out = []; let hi = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) { const r = rows[i] || []; if (r.filter(Boolean).length >= 3 && r.some((c) => /^(session )?date|^topic|^session/i.test(String(c || "").trim()))) { hi = i; break; } }
+  if (hi < 0) return out;
+  const h = rows[hi].map((x) => String(x || ""));
+  const cd = colOf(h, /^date|session date|date\b/i), ctop = colOf(h, /training topic|^topic|session topic|session name|^session$/i, /school name/i);
+  const cst = colOf(h, /^status/i), cg = colOf(h, /grade|attendee/i), cmo = colOf(h, /^mode|online\/offline|venue/i), cteam = colOf(h, /eb team|trainer|resource|facilitator/i);
+  if (ctop < 0) return out;
+  const prog = /palm/i.test(title + tab) ? "PALM" : /score/i.test(title + tab) ? "SCOrE" : /step/i.test(title + tab) ? "STEP" : "Session";
+  let lastD = "";
+  for (const r of rows.slice(hi + 1)) {
+    const v = (i) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
+    if (v(cd)) lastD = v(cd);
+    const top = v(ctop); if (!top || /^\d+$/.test(top)) continue;
+    const d = parseDay(v(cd) || lastD); if (!d) continue;
+    const tl = top.toLowerCase();
+    const p = /\bpalm\b|parent/.test(tl) ? "PALM" : /\bstep\b|teacher/.test(tl) && !/student/.test(tl) ? "STEP" : /\bscore\b|student/.test(tl) ? "SCOrE" : prog;
+    const st = v(cst); const done = /complet|conducted|done|held/i.test(st) || (d <= new Date().toISOString().slice(0, 10) && !/cancel|postpon|pending|resched|not/i.test(st));
+    out.push({ prog: p, d, draw: "", t: "", dur: "", top: top.slice(0, 200), desc: "", mode: v(cmo).slice(0, 60), gr: v(cg).slice(0, 80), team: v(cteam).slice(0, 80), n: "", st: st.slice(0, 60), done, l: "", src: title, tab, ay: ayOf(+d.slice(0, 4), +d.slice(5, 7)) || ay });
+  }
+  return out;
+}
+function parseDay(s) {
+  s = String(s || "").split("\n")[0].replace(/(\d)(st|nd|rd|th)\b/g, "$1").replace(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/gi, "");
+  let m = s.match(/(\d{1,2})[\s/.-]*([A-Za-z]{3,9})[\s/.,-]*(\d{2,4})/);
+  if (m && MONTHS[m[2].slice(0, 3).toLowerCase()]) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return y >= 2019 && y <= 2030 ? `${y}-${String(MONTHS[m[2].slice(0, 3).toLowerCase()]).padStart(2, "0")}-${String(+m[1]).padStart(2, "0")}` : ""; }
+  m = s.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+  if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; if (+m[2] <= 12 && y >= 2019 && y <= 2030) return `${y}-${String(+m[2]).padStart(2, "0")}-${String(+m[1]).padStart(2, "0")}`; }
+  m = s.match(/(20\d\d)-(\d{2})-(\d{2})/); return m ? m[0] : "";
+}
+
+// ---- Drive / Sheets API ----
+async function gapi(url, token) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (r.status === 401) { sessionStorage.removeItem("eb_dt"); throw new Error("Google sign-in for Drive expired — press Scan again and allow Drive access."); }
+    if (r.status === 429 || r.status >= 500) { await new Promise((res) => setTimeout(res, 800 * (attempt + 1) ** 2)); continue; }
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 160)}`);
+    return url.includes("/export") ? r.text() : r.json();
+  }
+  throw new Error("Google API busy — try again in a minute.");
+}
+async function listChildren(id, token) {
+  const out = []; let page = "";
+  do {
+    const q = encodeURIComponent(`'${id}' in parents and trashed = false`);
+    const d = await gapi(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=nextPageToken,files(id,name,mimeType,modifiedTime,webViewLink,shortcutDetails)${page ? "&pageToken=" + page : ""}`, token);
+    out.push(...(d.files || [])); page = d.nextPageToken || "";
+  } while (page);
+  return out;
+}
+const kindOfMime = (m) => (m === GFOLDER ? "Folder" : m === GDOC ? "Doc" : m === GSHEET ? "Sheet" : typeof kindOf === "function" ? kindOf(m) : "File");
+async function readSheet(id, token) {
+  const meta = await gapi(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties(title,hidden)`, token);
+  const tabs = (meta.sheets || []).map((s) => s.properties).filter((p) => !p.hidden).map((p) => p.title).slice(0, 40);
+  if (!tabs.length) return [];
+  const qs = tabs.map((t) => "ranges=" + encodeURIComponent(`'${t.replace(/'/g, "''")}'!A1:Z3000`)).join("&");
+  const d = await gapi(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchGet?${qs}&valueRenderOption=FORMATTED_VALUE`, token);
+  return (d.valueRanges || []).map((vr, i) => ({ tab: tabs[i], rows: vr.values || [] }));
+}
+
+// ---- the scan ----
+async function driveScan(opt = {}) {
+  if (!canCreds()) throw new Error("Only Arwa and Alvin can run the Drive scan.");
+  if (!S.be.driveToken) throw new Error("The Drive scan runs in the deployed app, not in this preview.");
+  const P = opt.progress || (() => {});
+  const token = await S.be.driveToken(true);
+  const prev = (await S.be.get("meta/scan")) || {};
+  const since = opt.full ? "" : prev.lastModified || "";
+  const stats = { folders: 0, files: 0, changed: 0, contracts: 0, sheets: 0, teachers: 0, students: 0, sessions: 0, errors: [] };
+  let newest = since;
+  const schools = S.schools.filter((s) => !s.archived);
+  for (const [si, s] of schools.entries()) {
+    const dv = await getDrive(s._id);
+    const roots = (dv && dv.roots) || [];
+    if (!roots.length) continue;
+    P(`(${si + 1}/${schools.length}) ${s.short || s.name}: reading folders…`);
+    const items = [], queue = roots.map((r) => [r, 0]);
+    const seen = new Set();
+    while (queue.length) {
+      const [fid, depth] = queue.shift(); if (seen.has(fid) || depth > 8) continue; seen.add(fid);
+      let kids; try { kids = await listChildren(fid, token); stats.folders++; } catch (e) { stats.errors.push(`${s.short || s.name}: ${e.message}`); continue; }
+      for (const f of kids) {
+        const it = { id: f.id, t: f.name, k: kindOfMime(f.mimeType), p: fid, u: f.webViewLink || "", m: (f.modifiedTime || "").slice(0, 10), mt: f.mimeType, mod: f.modifiedTime || "" };
+        items.push(it); stats.files++;
+        if (f.mimeType === GFOLDER) queue.push([f.id, depth + 1]);
+        if (it.mod > newest) newest = it.mod;
+      }
+    }
+    // folder classification for the app's tabs
+    const fold = items.filter((i) => i.k === "Folder");
+    const pick = (re) => fold.filter((f) => re.test(f.t)).map((f) => f.id);
+    const driveDoc = { school: s._id, at: new Date().toISOString().slice(0, 10), roots, items: items.map(({ mt, mod, ...r }) => r).slice(0, 6000),
+      sylF: pick(/syllab|break\s*-?\s*up|split\s*up|curriculum plan|annual plan/i), bookF: pick(/text\s*books?|books?\b|e-?book/i), engF: pick(/\bstep\b|score|palm|sitrep|minutes|engagement|training/i),
+      stu: pick(/student/i), tea: pick(/teacher|staff/i), con: pick(/contract|agreement|mou/i), eng: [], syl: [], scanned: true };
+    // keep earlier text previews where the file did not change
+    if (dv && dv.items) { const old = Object.fromEntries(dv.items.map((i) => [i.id, i])); for (const i of driveDoc.items) if (old[i.id] && old[i.id].m === i.m && old[i.id].x) i.x = old[i.id].x; }
+    await S.be.set(`drive/${s._id}`, driveDoc);
+    S.drive[s._id] = null; delete S.drive[s._id];
+    const changed = items.filter((i) => !since || i.mod > since);
+    stats.changed += changed.length;
+    // contracts
+    const cfiles = items.filter((i) => RX.contract.test(i.t) && !RX.notContract.test(i.t) && i.mt === GDOC);
+    const cDocs = (s.contract && s.contract.files) || [];
+    let best = null;
+    for (const f of cfiles.filter((i) => !since || i.mod > since || !(s.contract && s.contract.x && s.contract.x.src === "scan"))) {
+      try { P(`${s.short || s.name}: reading contract “${f.t}”`); const txt = await gapi(`https://www.googleapis.com/drive/v3/files/${f.id}/export?mimeType=text/plain`, token); const x = parseContract(txt, f.t); x.id = f.id; stats.contracts++; if (x.grades || x.end) { const key = x.date || f.mod; if (!best || key > (best.date || best._m)) best = { ...x, _m: f.mod }; } } catch (e) { stats.errors.push(`${f.t}: ${e.message}`); }
+    }
+    const files = items.filter((i) => RX.contract.test(i.t) || /proposal/i.test(i.t)).map((i) => ({ t: i.t, k: i.k, id: i.id, u: i.u, m: i.m, kind: /proposal/i.test(i.t) ? "Proposal" : i.k === "Folder" ? "Folder" : "Agreement", signed: /signed/i.test(i.t) })).sort((a, b) => (b.m || "").localeCompare(a.m || ""));
+    if (best || files.length) {
+      const oldX = (s.contract && s.contract.x) || {};
+      const nx = best ? { ...oldX, ...Object.fromEntries(Object.entries(best).filter(([k, v]) => k !== "_m" && v && (typeof v !== "object" || Object.keys(v).length))) } : oldX;
+      if (best && best.subjects && Object.keys(best.subjects).length) nx.subjects = best.subjects;
+      await S.be.set(`schools/${s._id}`, { contract: { x: nx, files: files.slice(0, 60) } }, true);
+    }
+    // people + sessions from sheets changed since last scan
+    const sheets = items.filter((i) => i.mt === GSHEET && (!since || i.mod > since) && !RX.skipSheet.test(i.t));
+    const peopleSheets = sheets.filter((i) => RX.loginSheet.test(i.t) && (RX.teacherSheet.test(i.t) || RX.studentSheet.test(i.t)));
+    const sessionSheets = sheets.filter((i) => RX.sessionSheet.test(i.t) && !peopleSheets.includes(i));
+    if (peopleSheets.length) {
+      const cur = { t: await getPeople(s._id, "t"), s: await getPeople(s._id, "s") };
+      const cr = { t: await getCreds(s._id, "t"), s: await getCreds(s._id, "s") };
+      for (const f of peopleSheets) {
+        const kind = RX.teacherSheet.test(f.t) && !RX.studentSheet.test(f.t) ? "t" : "s";
+        const ay = ayFromTitle(f.t, f.mod);
+        try {
+          P(`${s.short || s.name}: reading “${f.t}”`);
+          for (const { tab, rows } of await readSheet(f.id, token)) {
+            if (RX.skipTab.test(tab)) continue;
+            for (const p of parsePeopleTab(rows, kind, tab)) {
+              const key = p.e || (p.id ? "id:" + p.id.replace(/^0+/, "") : p.n.toLowerCase() + "|" + p.g);
+              const list = cur[kind]; let q = list.find((x) => credKey(x) === key);
+              if (!q) { q = { n: p.n, e: p.e, id: p.id, g: p.g, sec: p.sec, src: "Drive", ays: [] }; if (kind === "s") q.gy = {}; list.push(q); stats[kind === "t" ? "teachers" : "students"]++; }
+              if (!q.ays.includes(ay)) q.ays = [...q.ays, ay].sort();
+              if (kind === "s" && ay) q.gy = { ...(q.gy || {}), [ay]: `${p.g}${p.sec ? " " + p.sec : ""}` };
+              if (ay >= (q.ay || "")) { q.ay = ay; if (p.g) q.g = p.g; if (p.sec) q.sec = p.sec; if (kind === "t") { if (p.ti) q.ti = p.ti; if (p.m) q.m = p.m; } }
+              if (p.pw || p.un) { const c = cr[kind][key] || {}; if (!c.ay || ay >= c.ay) cr[kind][key] = { pw: p.pw || c.pw || "", un: p.un || c.un || "", ay }; }
+            }
+          }
+          stats.sheets++;
+        } catch (e) { stats.errors.push(`${f.t}: ${e.message}`); }
+      }
+      const CH = 700, ops = [];
+      for (const k of ["t", "s"]) {
+        const arr = cur[k], n = Math.ceil(arr.length / CH);
+        for (let i = 0; i < n; i++) ops.push({ op: "set", path: `people/${s._id}__${k}__${i}`, data: { school: s._id, kind: k, chunk: i, list: arr.slice(i * CH, (i + 1) * CH) } });
+        ops.push({ op: "set", path: `creds/${s._id}__${k}`, data: { school: s._id, kind: k, list: Object.entries(cr[k]).map(([key, v]) => [key, v.pw || "", v.un || "", v.ay || ""]) } });
+      }
+      const ayc = { t: {}, s: {} }; for (const k of ["t", "s"]) for (const p of cur[k]) for (const y of p.ays || []) ayc[k][y] = (ayc[k][y] || 0) + 1;
+      const gc = {}; for (const p of cur.s) for (const [y, g] of Object.entries(p.gy || {})) { const gg = String(g).split(" ")[0]; if (gg) { gc[y] = gc[y] || {}; gc[y][gg] = (gc[y][gg] || 0) + 1; } }
+      ops.push({ op: "set", path: `schools/${s._id}`, data: { chunks: { t: Math.ceil(cur.t.length / CH), s: Math.ceil(cur.s.length / CH) }, counts: { teachers: cur.t.length, students: cur.s.length }, ayc, gc }, merge: true });
+      await S.be.batch(ops);
+      S.people[s._id] = null; delete S.people[s._id]; S.creds = {};
+    }
+    if (sessionSheets.length) {
+      const ev = (await getEng(s._id)) || { sessions: [], sitrep: { planner: [], log: [], updates: [] }, sources: [] };
+      const seen2 = new Set((ev.sessions || []).map((x) => `${x.prog}|${x.d}|${x.top.slice(0, 60)}`));
+      for (const f of sessionSheets) {
+        try {
+          P(`${s.short || s.name}: reading “${f.t}”`);
+          for (const { tab, rows } of await readSheet(f.id, token)) for (const x of parseSessionsTab(rows, f.t, tab, ayFromTitle(f.t, f.mod))) { const k = `${x.prog}|${x.d}|${x.top.slice(0, 60)}`; if (!seen2.has(k)) { seen2.add(k); ev.sessions.push(x); stats.sessions++; } }
+          if (!(ev.sources || []).some((x) => x.u && x.u.includes(f.id))) (ev.sources = ev.sources || []).push({ t: f.t, u: f.u, ay: ayFromTitle(f.t, f.mod) });
+          stats.sheets++;
+        } catch (e) { stats.errors.push(`${f.t}: ${e.message}`); }
+      }
+      ev.sessions.sort((a, b) => (a.d || "9").localeCompare(b.d || "9"));
+      const { _id, ...rest } = ev; await S.be.set(`eng/${s._id}`, { school: s._id, ...rest });
+      delete S.eng[s._id];
+    }
+  }
+  const rec = { at: "__SERVER_TIME__", atIso: new Date().toISOString(), by: S.user.email, full: !!opt.full, lastModified: newest, stats: { ...stats, errors: stats.errors.slice(0, 50) } };
+  await S.be.set("meta/scan", rec);
+  await loadSchools();
+  return rec;
+}
+
+// ---- Setup → Drive scan page ----
+async function setupScan() {
+  if (!canCreds()) { $("#tab").innerHTML = `<div class="card"><h2>Drive scan</h2><div class="muted">Only Arwa and Alvin can run the Drive scan.</div></div>`; return; }
+  const last = (await S.be.get("meta/scan")) || null;
+  const auto = (() => { try { return localStorage.getItem("eb_autoscan") === "1"; } catch (e) { return false; } })();
+  const st = last && last.stats;
+  $("#tab").innerHTML = `<div class="card scanc"><div class="row"><div><h2 style="margin:0">Drive scan</h2><div class="sub">Reads the “04 Schools – EB” Drive folder and updates the app: every school's folder tree, contracts (grades, subjects, period, end date), teacher and student login sheets (with passwords — stored where only you two can see them) and STEP / SCOrE / PALM session sheets.</div></div></div>
+    <div class="scanrow">
+      <div class="scanstat"><span>Last scan</span><b>${last && last.atIso ? esc(fmtDate(last.atIso.slice(0, 10))) + " · " + esc(new Date(last.atIso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })) : "Never"}</b><small>${last ? esc((last.by || "").split("@")[0]) + (last.full ? " · full scan" : " · changes only") : "Run a full scan first"}</small></div>
+      ${st ? `<div class="scanstat"><span>Files in Drive</span><b>${(+st.files).toLocaleString("en-IN")}</b><small>${(+st.folders).toLocaleString("en-IN")} folders · ${(+st.changed).toLocaleString("en-IN")} changed</small></div>
+      <div class="scanstat"><span>Read last time</span><b>${(+st.contracts) + (+st.sheets)}</b><small>${st.contracts} contracts · ${st.sheets} sheets</small></div>
+      <div class="scanstat"><span>Added</span><b>${(+st.teachers) + (+st.students) + (+st.sessions)}</b><small>${st.teachers} teachers · ${st.students} students · ${st.sessions} sessions</small></div>` : ""}
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="scanNow">Scan changes since last scan</button><button class="btn" id="scanFull">Full scan (read everything)</button><div class="sp"></div>
+      <label class="sortl"><input type="checkbox" id="autoScan" ${auto ? "checked" : ""}> Scan automatically when I open the app (once a day)</label></div>
+    <div id="scanProg" class="scanprog" hidden><div class="spinner"></div><span></span></div>
+    ${st && st.errors && st.errors.length ? `<details class="sec" style="margin-top:14px"><summary>${st.errors.length} files could not be read last time</summary><ul class="sub" style="font-size:13px">${st.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}
+    <p class="src-note">The scan runs in your browser with your own Google sign-in (read-only Drive access), so it sees exactly what you can see in Drive. A full scan takes several minutes — keep this tab open. Changes made in the app (engagement log, contacts, plans, edits) are never overwritten. Students' phone numbers, parents' details and dates of birth are never read into the app.</p></div>`;
+  const run = async (full) => {
+    $("#scanNow").disabled = $("#scanFull").disabled = true; $("#scanProg").hidden = false;
+    try { const r = await driveScan({ full, progress: (m) => ($("#scanProg span").textContent = m) }); toast(`Drive scan finished — ${r.stats.changed.toLocaleString("en-IN")} changed files`); setupScan(); }
+    catch (e) { console.error(e); $("#scanProg span").textContent = "Scan stopped: " + e.message; $("#scanNow").disabled = $("#scanFull").disabled = false; }
+  };
+  $("#scanNow").onclick = () => run(false);
+  $("#scanFull").onclick = () => run(true);
+  $("#autoScan").onchange = (e) => { try { localStorage.setItem("eb_autoscan", e.target.checked ? "1" : "0"); } catch (err) {} toast(e.target.checked ? "Auto scan on for this browser" : "Auto scan off"); };
+}
+async function maybeAutoScan() {
+  try {
+    if (!canCreds() || S.be.preview || localStorage.getItem("eb_autoscan") !== "1" || S._autoScanned) return;
+    S._autoScanned = true;
+    const last = await S.be.get("meta/scan");
+    if (last && last.atIso && Date.now() - new Date(last.atIso).getTime() < 20 * 3600e3) return;
+    const tok = await S.be.driveToken(false); if (!tok) return; // only when Drive access is already granted this session
+    toast("Updating from Drive in the background…");
+    const r = await driveScan({ full: false });
+    toast(`Drive updated — ${r.stats.changed.toLocaleString("en-IN")} changed files`);
+  } catch (e) { console.warn("auto scan", e); }
+}
+// node test export:  module.exports = { parseContract, parsePeopleTab, parseSessionsTab, parseDay, gradeSec, ayFromTitle };
+
+boot();
+})();
+</script>
+</body>
+</html>
