@@ -511,7 +511,7 @@ const canCreds = () => !!(S.user && BOOTSTRAPS.includes(String(S.user.email || "
 async function getCreds(id, kind) {
   S.creds = S.creds || {};
   const k = `${id}__${kind}`;
-  if (!(k in S.creds)) { try { const d = await S.be.get(`creds/${k}`); S.creds[k] = Object.fromEntries(((d && d.list) || []).map((r) => [r[0], { pw: r[1] || "", un: r[2] || "", ay: r[3] || "" }])); } catch (e) { console.warn(e); S.creds[k] = {}; } }
+  if (!(k in S.creds)) { try { const d = await S.be.get(`creds/${k}`); S.creds[k] = Object.fromEntries(((d && d.list) || []).map((r) => (Array.isArray(r) ? [r[0], { pw: r[1] || "", un: r[2] || "", ay: r[3] || "" }] : [r.k, { pw: r.pw || "", un: r.un || "", ay: r.ay || "" }]))); } catch (e) { console.warn(e); S.creds[k] = {}; } }
   return S.creds[k];
 }
 const credKey = (x) => String(x.e || "").toLowerCase() || (x.id ? "id:" + String(x.id).replace(/^0+/, "") : String(x.n || "").toLowerCase() + "|" + (x.g || ""));
@@ -889,7 +889,7 @@ function contractCard(raw, s, full) {
     ${facts.length ? `<div class="fgrid">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
     ${subj.length ? `<h3 class="cth">Subjects covered</h3><div class="bands">${subj.map(([band, list]) => `<div class="band"><div class="bl">${esc(band)}</div><div class="chips">${String(list).split(/,(?![^()]*\))|;/).map((t) => t.trim()).filter(Boolean).map((t) => `<span class="subj">${esc(t)}</span>`).join("")}</div></div>`).join("")}</div>` : ""}
     ${full && (x.services || []).length ? `<h3 class="cth">Services in the contract</h3><ul class="svc">${x.services.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    ${full && (x.custom || []).length ? `<h3 class="cth">Content customisation (private publications)</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>Grade</th><th>Book</th><th>EB status</th></tr></thead><tbody>${x.custom.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${/available/i.test(r[2]) ? `<span class="st ok">${esc(r[2])}</span>` : `<span class="st warn">${esc(r[2])}</span>`}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${full && (x.custom || []).length ? `<h3 class="cth">Content customisation (private publications)</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>Grade</th><th>Book</th><th>EB status</th></tr></thead><tbody>${x.custom.map((r) => `<tr><td>${esc(r.g)}</td><td>${esc(r.b)}</td><td>${/available/i.test(r.s) ? `<span class="st ok">${esc(r.s)}</span>` : `<span class="st warn">${esc(r.s)}</span>`}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${x.notes && full ? `<p class="muted" style="font-size:13px;margin:12px 0 0">${esc(x.notes)}</p>` : ""}
     <p class="src-note">${x.src === "read" ? "Extracted from the contract document in Drive. Fees and payment terms are left out here — open the contract for them." : x.doc ? `Grades from the ${esc(x.gsrc || "contract title")}; the subject list is EduBrisk's standard contract annexure for those grades. Open the contract to confirm the exact scope.` : fallback ? "No contract file found — grades shown are from the tracking sheet." : ""}</p>
     ${full && files.length ? `<h3 class="cth">All contract files in Drive <span class="muted" style="font-weight:400">· ${files.length}</span></h3><div class="docs">${files.map((f) => `<div class="doc"><span class="ic ${esc(f.k || "Doc")}">${esc((KSHORT[f.k] || "DOC").slice(0, 3))}</span><div class="tt"><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a><small>${esc(f.kind)}${f.signed ? " · signed" : ""}${f.m ? " · updated " + esc(fmtDate(f.m)) : ""}</small></div></div>`).join("")}</div>` : ""}
@@ -948,14 +948,14 @@ async function schoolPage(id, tab) {
   try { await T(raw, s, tab); } catch (e) { console.error(e); $("#tab").innerHTML = `<div class="card"><b>Could not load this tab.</b><div class="sub">${esc(e.message)}</div></div>`; }
 }
 function sectionHTML(sec, open = true) {
-  const bars = /by grade|by role/i.test(sec.title) && sec.fields.every((f) => /^\d+$/.test(String(f[1]).trim()));
-  if (bars && sec.fields.every((f) => !+f[1])) return "";
+  const bars = /by grade|by role/i.test(sec.title) && sec.fields.every((f) => /^\d+$/.test(String(f.v).trim()));
+  if (bars && sec.fields.every((f) => !+f.v)) return "";
   let body;
   if (bars) {
-    const max = Math.max(...sec.fields.map((f) => +f[1]), 1);
-    body = `<div class="bars">${sec.fields.map((f) => `<div class="bar"><span>${esc(f[0])}</span><i style="width:${Math.max(2, (100 * +f[1]) / max)}%"></i><span class="mono">${(+f[1]).toLocaleString("en-IN")}</span></div>`).join("")}</div>`;
+    const max = Math.max(...sec.fields.map((f) => +f.v), 1);
+    body = `<div class="bars">${sec.fields.map((f) => `<div class="bar"><span>${esc(f.k)}</span><i style="width:${Math.max(2, (100 * +f.v) / max)}%"></i><span class="mono">${(+f.v).toLocaleString("en-IN")}</span></div>`).join("")}</div>`;
   } else {
-    body = `<dl class="kv">${sec.fields.map((f) => `<div class="fact"><dt>${esc(f[0])}</dt><dd>${f[2] ? `<a href="${esc(f[2])}" target="_blank" rel="noopener">${esc(f[1] === "Open" ? "Open link" : f[1])} ↗</a>` : linkify(f[1])}</dd></div>`).join("")}</dl>`;
+    body = `<dl class="kv">${sec.fields.map((f) => `<div class="fact"><dt>${esc(f.k)}</dt><dd>${f.l ? `<a href="${esc(f.l)}" target="_blank" rel="noopener">${esc(f.v === "Open" ? "Open link" : f.v)} ↗</a>` : linkify(f.v)}</dd></div>`).join("")}</dl>`;
   }
   return `<details class="sec card" ${open ? "open" : ""}><summary>${esc(sec.title)} <span class="src">· ${esc(sec.source)}${sec.rowName ? " · row “" + esc(sec.rowName.slice(0, 50)) + "”" : ""}</span></summary><div style="margin-top:10px">${body}</div></details>`;
 }
@@ -1430,7 +1430,7 @@ function setupImport() {
       if (!canCreds()) { $("#iprev").innerHTML = `<div class="note">Only Arwa and Alvin can import login credentials.</div>`; return; }
       const n = Object.values(data.creds).reduce((a, c) => a + Object.keys(c.t || {}).length + Object.keys(c.s || {}).length, 0);
       $("#iprev").innerHTML = `<div class="card"><b>Login credentials for ${Object.keys(data.creds).length} schools · ${n.toLocaleString("en-IN")} accounts</b><div class="sub">Stored in a separate, locked collection. Only arwa.f@ and alvin.j@ can read it — not other admins, not team members.</div><button class="btn gold" id="irun">Import credentials</button> <span id="iprog" class="muted"></span></div>`;
-      $("#irun").onclick = async () => { $("#irun").disabled = true; try { const ops = []; for (const [sid, c] of Object.entries(data.creds)) for (const k of ["t", "s"]) ops.push({ op: "set", path: `creds/${sid}__${k}`, data: { school: sid, kind: k, list: Object.entries(c[k] || {}).map(([key, v]) => [key, v.pw || "", v.un || "", v.ay || ""]) } }); await S.be.batch(ops, (d, n2) => ($("#iprog").textContent = `Saved ${d} of ${n2}…`)); S.creds = {}; toast("Credentials imported"); $("#iprog").textContent = "Done."; } catch (err) { console.error(err); $("#iprog").textContent = "Import failed: " + err.message; $("#irun").disabled = false; } };
+      $("#irun").onclick = async () => { $("#irun").disabled = true; try { const ops = []; for (const [sid, c] of Object.entries(data.creds)) for (const k of ["t", "s"]) ops.push({ op: "set", path: `creds/${sid}__${k}`, data: { school: sid, kind: k, list: Object.entries(c[k] || {}).map(([key, v]) => ({ k: key, pw: v.pw || "", un: v.un || "", ay: v.ay || "" })) } }); await S.be.batch(ops, (d, n2) => ($("#iprog").textContent = `Saved ${d} of ${n2}…`)); S.creds = {}; toast("Credentials imported"); $("#iprog").textContent = "Done."; } catch (err) { console.error(err); $("#iprog").textContent = "Import failed: " + err.message; $("#irun").disabled = false; } };
       return;
     }
     if (!data.schools) { $("#iprev").innerHTML = `<div class="note">That file doesn't look like an Accord seed file.</div>`; return; }
@@ -1442,6 +1442,9 @@ function setupImport() {
 }
 async function importSeed(data, opt = {}) {
   const P = opt.progress || (() => {});
+  // Firestore cannot store an array inside an array; turn any stray one into an object so the import never fails
+  const flat = (o) => Array.isArray(o) ? o.map((v) => (Array.isArray(v) ? Object.fromEntries(v.map((x, i) => [i, flat(x)])) : flat(v)))
+    : (o && typeof o === "object") ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, flat(v)])) : o;
   const existing = Object.fromEntries((await S.be.list("schools")).map((s) => [s._id, s]));
   const ops = [];
   const CH = 700;
@@ -1450,7 +1453,8 @@ async function importSeed(data, opt = {}) {
     const ppl = (data.people || {})[id] || {};
     const t = ppl.teachers || [], st = ppl.students || [];
     const chunks = { t: Math.ceil(t.length / CH), s: Math.ceil(st.length / CH) };
-    const doc = { ...rest, contract: (data.contracts || {})[id] || null, chunks, importedAt: "__SERVER_TIME__", importedBy: S.user.email };
+    const doc = flat({ ...rest, contract: (data.contracts || {})[id] || null, chunks });
+    Object.assign(doc, { importedAt: "__SERVER_TIME__", importedBy: S.user.email });
     delete doc.id;
     if (old.planOver && !opt.replacePlans) doc.planOver = old.planOver; else doc.planOver = null;
     ops.push({ op: "set", path: `schools/${id}`, data: doc, merge: true });
